@@ -94,8 +94,13 @@ export function useGraphCamera(
     flyTo(fitted.current);
   }
 
-  function focus(point: Point, scale = Math.max(camera.get().k, 1.3)) {
-    flyTo(centerCamera(point, scale, viewport.current));
+  function focus(
+    point: Point,
+    scale = Math.max(camera.get().k, 1.3),
+    offset = 0,
+  ) {
+    const target = centerCamera(point, scale, viewport.current);
+    flyTo({ ...target, x: target.x + viewport.current.w * offset });
   }
 
   function zoomBy(factor: number) {

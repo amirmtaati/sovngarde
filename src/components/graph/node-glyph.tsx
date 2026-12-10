@@ -3,6 +3,8 @@ import { en } from "@/copy/en";
 import type { SceneNode } from "@/lib/graph/scene";
 import type { EffectiveState } from "@/lib/schema/records";
 
+import { MasterySparks } from "./mastery-sparks";
+
 const star4 = "M0 -10 L2.6 -2.6 10 0 2.6 2.6 0 10 -2.6 2.6 -10 0 -2.6 -2.6Z";
 const star8 =
   "M0 -12 L2.5 -4.1 8.5 -8.5 4.1 -2.5 12 0 4.1 2.5 8.5 8.5 2.5 4.1 0 12 -2.5 4.1 -8.5 8.5 -4.1 2.5 -12 0 -4.1 -2.5 -8.5 -8.5 -2.5 -4.1Z";
@@ -81,15 +83,25 @@ export const NodeGlyph = memo(function NodeGlyph({
   node,
   prefix,
   highlighted,
+  selected,
+  charging,
+  wake,
+  ignite,
 }: {
   node: SceneNode;
   prefix: string;
   highlighted: boolean;
+  selected: boolean;
+  charging: boolean;
+  wake: boolean;
+  ignite: boolean;
 }) {
   const labelY = node.labelAbove ? -25 : 31;
   return (
     <g
       className={`graph-node graph-color-${node.state}`}
+      data-wake={wake}
+      data-ignite={ignite}
       data-tier={node.tier}
       data-highlighted={highlighted}
       data-node-state={node.state}
@@ -103,6 +115,22 @@ export const NodeGlyph = memo(function NodeGlyph({
           fill={`url(#${prefix}-halo-${node.state})`}
         />
       )}
+      {selected && (
+        <g className="explore-rings">
+          <circle r="25" />
+          <circle r="28" strokeDasharray="3 5" />
+        </g>
+      )}
+      {charging && (
+        <circle
+          className="explore-charge"
+          r="29"
+          pathLength="1"
+          transform="rotate(-90)"
+        />
+      )}
+      {ignite && <MasterySparks />}
+      {ignite && <circle className="explore-shock" r="18" />}
       <g className="graph-glyph-shape">
         <Shape kind={node.kind} tier={node.tier} />
         {node.state === "mastered" && (

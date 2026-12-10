@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { advanceSkill, type ProgressEdit } from "../graph/explore";
 import {
   progressFitsNode,
   type RoadmapBundle,
@@ -143,6 +144,26 @@ export class DexieRepository implements Repository {
     ) {
       void navigator.storage.persist().catch(() => undefined);
     }
+  }
+
+  async advanceSkill(roadmapId: string, nodeId: string) {
+    return this.db.transaction("rw", this.db.tables, async () => {
+      const current = await this.readBundle(roadmapId);
+      const edit = current && advanceSkill(current, nodeId);
+      if (edit) await this.db.progress.put(edit.after);
+      return edit ?? undefined;
+    });
+  }
+
+  async undoAdvance(edit: ProgressEdit) {
+    const key: [string, string] = [edit.after.roadmapId, edit.nodeId];
+    return this.db.transaction("rw", this.db.progress, async () => {
+      const current = await this.db.progress.get(key);
+      if (current?.updatedAt !== edit.after.updatedAt) return false;
+      if (edit.before) await this.db.progress.put(edit.before);
+      else await this.db.progress.delete(key);
+      return true;
+    });
   }
 
   async saveProgress(input: NodeProgress[]) {

@@ -7,6 +7,7 @@ import type {
 } from "../schema/records";
 import type { WorldRect } from "./camera-geometry";
 import {
+  constellationProgress,
   effectiveState,
   makeGraphContext,
   nextUp,
@@ -111,13 +112,25 @@ export function buildScene(
     ];
   });
 
-  const recommended = nextUp(bundle.nodes, bundle.edges, graph);
+  const recommended = nextUp(
+    local,
+    bundle.edges.filter((e) => byId.has(e.from) && byId.has(e.to)),
+    graph,
+  );
   const lead =
     (recommended && byId.get(recommended.id)) ??
     global.order
       .map((node) => byId.get(node.id))
       .find((node) => node !== undefined);
-  return { nodes, byId, edges, lead, dense: dense || edges.length > 150 };
+  return {
+    level: constellationProgress(local, graph.progress).level,
+    recommended,
+    nodes,
+    byId,
+    edges,
+    lead,
+    dense: dense || edges.length > 150,
+  };
 }
 
 export function guideStars(id: string, w: number, h: number) {

@@ -3,10 +3,14 @@ import type { SceneEdge } from "@/lib/graph/scene";
 
 export const EdgePath = memo(function EdgePath({
   edge,
+  hot,
+  sweep,
   simplified,
   prefix,
 }: {
   edge: SceneEdge;
+  hot: boolean;
+  sweep: boolean;
   simplified: boolean;
   prefix: string;
 }) {
@@ -16,6 +20,8 @@ export const EdgePath = memo(function EdgePath({
   const gradient = `${prefix}-edge-${edge.id}`;
   return (
     <g
+      data-hot={hot}
+      data-sweep={sweep}
       data-edge-kind={kind}
       data-edge-lit={lit}
       className="graph-edge"

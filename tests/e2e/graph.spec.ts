@@ -166,3 +166,66 @@ test("culls offscreen nodes and edges in a 300-node roadmap as the camera zooms"
   await expect.poll(() => paths.count()).toBeLessThan(startPaths);
   expect(await hits.count()).toBeGreaterThan(0);
 });
+
+test("holds to unlock a successor, undoes mastery, and persists progress on reload", async ({
+  page,
+}) => {
+  await installRoadmap(page, previewBundle);
+  await page.goto("/r/signalsDemo1/signalsGroup");
+  const node = page.locator('[data-node-hit="sig000000002"]');
+  const next = page.locator('[data-node-hit="sig000000006"]');
+  await node.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/node=sig000000002/);
+  await page.keyboard.press("Space");
+  await expect(node).toHaveAttribute("aria-label", /1 of 3|1\/3|rank 1/i);
+  async function hold() {
+    await node.focus();
+    await page.keyboard.down("Space");
+    await page.waitForTimeout(650);
+    await page.keyboard.up("Space");
+  }
+  await hold();
+  await expect(node).toHaveAttribute("aria-label", /2 of 3|2\/3|rank 2/i);
+  await hold();
+  await expect(node).toHaveAttribute("aria-label", /Mastered/i);
+  await expect(next).toHaveAttribute("aria-label", /Available/i);
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(next).toHaveAttribute("aria-label", /Locked/i);
+  await page.reload();
+  await expect(node).toHaveAttribute("aria-label", /2 of 3|2\/3|rank 2/i);
+  await expect(
+    page.getByRole("region", {
+      name: previewBundle.nodes[2]?.title,
+      exact: true,
+    }),
+  ).toBeVisible();
+});
+
+test("previews a skill, charges it by pointer and explains locked skills", async ({
+  page,
+}) => {
+  await page.goto("/dev/graph");
+  const node = page.locator('[data-node-hit="sig000000002"]');
+  await node.hover();
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  await page.mouse.down();
+  await expect(page.locator(".explore-charge")).toBeVisible();
+  await expect(node).toHaveAttribute("aria-label", /rank 2 of 3/);
+  await page.mouse.up();
+  await expect(
+    page.getByRole("button", { name: "Undo", exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  const locked = page.locator('[data-node-hit="sig000000006"]');
+  await locked.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Hold to advance" }),
+  ).toBeDisabled();
+  await page
+    .getByRole("region", { name: previewBundle.nodes[6]?.title, exact: true })
+    .getByRole("button", { name: previewBundle.nodes[2]?.title, exact: true })
+    .click();
+  await expect(node).toBeFocused();
+});

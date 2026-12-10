@@ -8,10 +8,12 @@ export function ConstellationScreen({
   bundle,
   constellation,
   backHref,
+  repository,
 }: {
   bundle: RoadmapBundle;
   constellation: Constellation;
   backHref: string;
+  repository?: import("@/lib/storage/dexie-repository").DexieRepository;
 }) {
   return (
     <main className="graph-page">
@@ -26,6 +28,7 @@ export function ConstellationScreen({
       </header>
       <GraphCanvas
         key={constellation.id}
+        repository={repository}
         bundle={bundle}
         constellation={constellation}
       />

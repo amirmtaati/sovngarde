@@ -13,7 +13,7 @@ import { ConstellationScreen } from "./constellation-screen";
 
 type Stored =
   | { kind: "loading" | "missing" | "unavailable" | "update" }
-  | { kind: "ready"; bundle: RoadmapBundle };
+  | { kind: "ready"; bundle: RoadmapBundle; repository: DexieRepository };
 
 export function SavedRoadmap({
   roadmapId,
@@ -33,7 +33,9 @@ export function SavedRoadmap({
       repository.loadRoadmap(roadmapId),
     ).subscribe({
       next: (bundle) =>
-        setState(bundle ? { kind: "ready", bundle } : { kind: "missing" }),
+        setState(
+          bundle ? { kind: "ready", bundle, repository } : { kind: "missing" },
+        ),
       error: (error: unknown) =>
         setState({
           kind: error instanceof UpdateRequiredError ? "update" : "unavailable",
@@ -62,6 +64,7 @@ export function SavedRoadmap({
     const group = groups.get(constellationId);
     return group ? (
       <ConstellationScreen
+        repository={state.repository}
         bundle={bundle}
         constellation={group}
         backHref={backHref}

@@ -4,7 +4,7 @@
 - [x] M1 Atmosphere — starfield, aurora, vignette, noise, parallax, reduced motion, glass primitives, and `/dev/ui`.
 - [x] M2 Data core — schemas, migrations, repository, stores, graph logic with tests, and template loader.
 - [x] M3 Graph renderer — graph canvas, camera, node and edge states, labels, semantic zoom, and minimap.
-- [ ] M4 Explore interactions — selection, tooltips, hold-to-advance, unlock cascade, plaque, undo, and keyboard navigation.
+- [x] M4 Explore interactions — selection, tooltips, hold-to-advance, unlock cascade, plaque, undo, and keyboard navigation.
 - [ ] M5 Node panel — drawer/sheet, parts, references, notes, and deep links.
 - [ ] M6 Navigation — Observatory, Galaxy, camera choreography, rail, breadcrumb, and command palette.
 - [ ] M7 Editor — tools, graph editing, inspector, undo/redo, auto-layout, and settings dialogs.
@@ -69,3 +69,10 @@ Frozen install, typecheck, lint, 16 Vitest tests, content validation, link check
 - The camera supports pointer pan, wheel and pinch zoom, keyboard focus, fit, and a draggable desktop minimap. Motion values update the camera transform and starfield parallax. Reduced motion uses immediate positioning with a short opacity transition.
 - The `@use-gesture/react` dependency handles drag, wheel, and pinch input.
 - Verification passed for type checking, lint, template validation, the production build, 19 unit tests, and 16 browser checks across Chromium and WebKit.
+
+## M4 Explore interactions
+
+- Added hover previews, persistent selection, prerequisite navigation, pointer and keyboard holds, unlock feedback, mastery sparks, the level plaque, Next up, and six-second undo.
+- A single-rank skill starts on the first hold and reaches mastery on the second. Multi-rank skills gain one rank per hold. Enter on the selected skill’s action provides an immediate keyboard alternative.
+- Stored roadmaps advance inside an IndexedDB transaction. Undo restores the previous record and detects intervening progress edits. The sample keeps changes for the current visit.
+- The compact selection card supports exploration now. M5 expands it into the full node panel with parts, references, and notes.

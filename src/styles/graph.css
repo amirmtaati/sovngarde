@@ -328,11 +328,6 @@
   padding-inline: 0.75rem;
 }
 
-.graph-controls button:first-child,
-.graph-controls button:nth-child(2) {
-  font-family: var(--font-mono);
-}
-
 .graph-legend {
   display: flex;
   justify-content: center;
@@ -431,5 +426,216 @@
       .graph-mastered-orbit
     ) {
     animation: none;
+  }
+}
+
+.explore-plaque,
+.explore-card,
+.explore-toast,
+.explore-banner {
+  position: absolute;
+}
+.explore-plaque,
+.explore-card,
+.explore-toast > div,
+.explore-banner {
+  padding: 0.6rem 1rem;
+}
+.explore-plaque {
+  inset-block-end: 0.8rem;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 23rem);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.15rem 0.8rem;
+}
+.explore-plaque strong,
+.explore-card strong,
+.explore-banner {
+  font-family: var(--font-display);
+}
+.explore-plaque progress {
+  inline-size: 100%;
+  block-size: 4px;
+  accent-color: var(--accent);
+}
+.explore-plaque button {
+  grid-column: 1 / -1;
+}
+.graph-legend {
+  inset-block: 0.65rem auto;
+}
+.explore-card {
+  inset-block-start: 3.6rem;
+  inset-inline-end: 0.8rem;
+  inline-size: min(19rem, calc(100% - 1.6rem));
+  max-block-size: 55%;
+  overflow: auto;
+}
+.explore-card[role="tooltip"] {
+  pointer-events: none;
+}
+.explore-card p,
+.explore-plaque small {
+  color: var(--text-2);
+  font-size: 0.84rem;
+}
+.explore-card button,
+.explore-toast button,
+.explore-plaque button {
+  min-block-size: 44px;
+  color: var(--accent);
+  padding-inline: 0.4rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.explore-card button:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+.explore-card button[data-charging="true"] {
+  outline: 1px solid var(--accent);
+}
+.explore-toast,
+.explore-banner {
+  inset-inline: 0;
+  inset-block-end: 8rem;
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: 94%;
+  text-align: center;
+}
+.explore-banner {
+  inset-block: 33% auto;
+  pointer-events: none;
+}
+.explore-rings,
+.explore-charge,
+.explore-shock {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.explore-charge {
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  animation: explore-fill 550ms linear both;
+}
+@keyframes explore-fill {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.explore-shock {
+  animation: explore-ignite 600ms ease-out both;
+}
+@keyframes explore-ignite {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+.graph-edge[data-hot="true"] .graph-edge-line {
+  stroke-width: 3;
+}
+.graph-edge[data-sweep="true"] .graph-edge-line {
+  stroke-dasharray: 1;
+  animation: explore-fill 400ms ease-out;
+}
+.graph-node[data-wake="true"] .graph-glyph-shape {
+  animation: explore-wake 450ms ease-out;
+}
+@keyframes explore-wake {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.4;
+  }
+  65% {
+    transform: scale(1.15);
+  }
+}
+@media (max-width: 767px) {
+  .explore-plaque {
+    inset-block-end: 3.9rem;
+    max-inline-size: calc(100% - 1rem);
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.78rem;
+  }
+  .explore-plaque strong,
+  .explore-plaque progress {
+    display: none;
+  }
+  .explore-plaque button {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .explore-plaque span,
+  .explore-plaque small {
+    white-space: nowrap;
+  }
+  .explore-toast {
+    inset-block-end: 7.3rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-shock {
+    animation: explore-fade 160ms linear both;
+  }
+  .graph-node[data-wake="true"] .graph-glyph-shape,
+  .graph-edge[data-sweep="true"] .graph-edge-line {
+    animation: none;
+  }
+}
+@keyframes explore-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+.graph-controls button:first-child,
+.graph-controls button:nth-child(2) {
+  font-family: var(--font-mono);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .explore-rings circle:last-child {
+    animation: explore-orbit 16s linear infinite;
+  }
+  @keyframes explore-orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .graph-frame[data-complete="true"] .graph-outline {
+    animation: explore-wave 1.2s ease-out;
+  }
+  .graph-frame[data-complete="true"] .graph-edge-line {
+    animation: explore-wave 900ms ease-out;
+    animation-delay: calc(var(--graph-depth) * 50ms);
+  }
+  @keyframes explore-wave {
+    50% {
+      opacity: 1;
+      stroke: var(--star-mastered);
+    }
+  }
+  .graph-node[data-ignite="true"] .graph-glyph-shape {
+    animation: explore-wake 240ms ease-out;
+  }
+  .explore-plaque:has(+ .explore-banner) {
+    animation: explore-glow 900ms ease-out;
+  }
+  @keyframes explore-glow {
+    50% {
+      border-color: var(--star-mastered);
+    }
   }
 }
