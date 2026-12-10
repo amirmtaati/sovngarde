@@ -6,6 +6,8 @@ Sovngarde is a local-first dashboard and editor for learning roadmaps. Skills ap
 
 The home page has a layered starfield, pointer parallax, drifting auroras, and four themes: Frost, Ember, Verdant, and Void. The sky respects your system’s reduced-motion preference. Theme selection lasts while the app is open and resets on a full reload. Open [the interface preview](http://localhost:3000/dev/ui) after starting the dev server to try the glass components.
 
+The home page reads the local IndexedDB library. The data core validates roadmap records, keeps progress separate from the graph, and supports undo for structural edits. A blank template is available to the loader. The graph renderer, authoring controls, and template gallery come in later milestones.
+
 ## Run locally
 
 Use Node.js 24 and the pnpm version pinned in `package.json`.
@@ -24,6 +26,7 @@ Open [localhost:3000](http://localhost:3000).
 pnpm typecheck
 pnpm lint
 pnpm test
+pnpm validate:content
 pnpm build
 pnpm exec playwright install --with-deps chromium webkit
 pnpm test:e2e
@@ -33,14 +36,19 @@ The Playwright browser tests run against the production build. GitHub Actions ru
 
 ## Repository guide
 
-| Path                  | Contents                                            |
-| --------------------- | --------------------------------------------------- |
-| `src/app/`            | Next.js App Router entry points and root layout     |
-| `src/components/sky/` | The persistent sky, atmosphere, and theme preview   |
-| `src/components/ui/`  | Shared glass buttons and dialogs                    |
-| `src/styles/`         | Tailwind CSS v4, design tokens, and theme overrides |
-| `src/lib/motion/`     | Shared animation timings and spring presets         |
-| `src/copy/`           | English interface copy                              |
-| `tests/`              | Vitest component and Playwright browser tests       |
+| Path                  | Contents                                             |
+| --------------------- | ---------------------------------------------------- |
+| `src/app/`            | Next.js App Router entry points and root layout      |
+| `src/components/sky/` | The persistent sky, atmosphere, and theme preview    |
+| `src/components/ui/`  | Shared glass buttons and dialogs                     |
+| `src/styles/`         | Tailwind CSS v4, design tokens, and theme overrides  |
+| `src/lib/motion/`     | Shared animation timings and spring presets          |
+| `src/copy/`           | English interface copy                               |
+| `src/lib/graph/`      | Prerequisites, progress, layout, and outline parsing |
+| `src/lib/schema/`     | Versioned record schemas and bundle validation       |
+| `src/lib/storage/`    | IndexedDB repository and transaction logic           |
+| `src/stores/`         | Document, progress, UI, and camera state             |
+| `content/templates/`  | Validated built-in roadmap templates                 |
+| `tests/`              | Vitest component and Playwright browser tests        |
 
-The design calls for a custom SVG graph, a Canvas 2D sky, and separate roadmap structure and learner progress records in IndexedDB. See [SPEC.md](SPEC.md) for product and architecture requirements, [AGENT.md](AGENT.md) for development conventions, and [PROGRESS.md](PROGRESS.md) for milestone status.
+See [SPEC.md](SPEC.md) for product and architecture requirements, [AGENT.md](AGENT.md) for development conventions, and [PROGRESS.md](PROGRESS.md) for milestone status.

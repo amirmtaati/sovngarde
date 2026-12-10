@@ -2,7 +2,7 @@
 
 - [x] M0 Scaffold — Next.js, strict TypeScript, Tailwind tokens, lint/test/CI, fonts, theme switching, empty SkyShell.
 - [x] M1 Atmosphere — starfield, aurora, vignette, noise, parallax, reduced motion, glass primitives, and `/dev/ui`.
-- [ ] M2 Data core — schemas, migrations, repository, stores, graph logic with tests, and template loader.
+- [x] M2 Data core — schemas, migrations, repository, stores, graph logic with tests, and template loader.
 - [ ] M3 Graph renderer — graph canvas, camera, node and edge states, labels, semantic zoom, and minimap.
 - [ ] M4 Explore interactions — selection, tooltips, hold-to-advance, unlock cascade, plaque, undo, and keyboard navigation.
 - [ ] M5 Node panel — drawer/sheet, parts, references, notes, and deep links.
@@ -41,3 +41,23 @@ The end-to-end theme smoke test passed in Chromium and WebKit.
 - The `/dev/ui` route previews the glass surface, button states, and a keyboard-operable modal.
 - Radix Dialog supplies focus containment, Escape dismissal, and focus restoration for the modal.
 - The frozen install, typecheck, lint, Vitest, production build, and all six Chromium and WebKit checks passed. Browser layout checks covered 360, 768, 1280, and 1920 px.
+
+## M2 data core
+
+- Version 1 is the first persisted format. The migration entry point validates current records and blocks unknown future versions without rewriting them. Parts and references are embedded in their parent record. Progress uses the compound roadmap and node key.
+- IndexedDB writes keep structure and progress separate. Structure edits use optimistic roadmap revisions, progress uses record timestamps, and deletes prune incident data and record tombstones. An explicit replacement or roadmap deletion stores a snapshot with 30-day expiry. The restore interface comes with the data-management screen.
+- The home page observes the local library through Dexie's live queries. An active roadmap session debounces saves and attempts an early flush when the browser hides or unloads the page. IndexedDB completion on unload depends on browser lifecycle.
+- Graph calculations use the scoring rule in SPEC §12 for “Next up.” Auto-layout expands bounds when needed to preserve spacing. Graph data, layout, and navigation logic are ready for M3.
+- The built-in loader validates the Blank template and assigns fresh IDs and origin metadata on copy. The demo, ML content, and scheduled link checks come with the template milestone.
+
+### M2 dependencies
+
+- Zod validates record, graph, progress and template boundaries.
+- Dexie provides typed IndexedDB queries, live library updates, and transactions.
+- Zustand and Immer manage independent document, progress, UI, and camera stores. Zundo tracks document edits.
+- Nano ID creates 12-character IDs for template copies.
+- Fake IndexedDB runs repository tests in Node. tsx runs TypeScript content scripts through the Node loader.
+
+### M2 verification
+
+Frozen install, typecheck, lint, 16 Vitest tests, content validation, link check, production build, and eight Playwright tests across Chromium and WebKit passed. Blank has no outbound references.

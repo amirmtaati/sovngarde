@@ -3,6 +3,13 @@ export const en = {
   tagline: "Chart what you learn.",
   homeDescription: "Explore and build learning roadmaps as constellations.",
   themeLabel: "Sky theme",
+  library: {
+    label: "Your roadmaps",
+    loading: "Loading local roadmaps…",
+    empty: "Your sky is empty.",
+    update: "Update Sovngarde to read this library.",
+    unavailable: "The local library is unavailable.",
+  },
   uiPreview: {
     title: "Interface preview",
     back: "Back to the sky",

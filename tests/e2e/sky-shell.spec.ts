@@ -77,3 +77,49 @@ test("supports a keyboard-operated glass dialog and keeps the selected theme on 
   await expect(page.getByRole("heading", { name: "Sovngarde" })).toBeVisible();
   await expect(picker).toHaveValue("void");
 });
+
+test("reads the local roadmap library and surfaces a newer format without overwriting it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("status")).toHaveText("Your sky is empty.");
+  const writeRoadmap = (schemaVersion: number) =>
+    page.evaluate(async (version) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const open = indexedDB.open("sovngarde");
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const transaction = db.transaction("roadmaps", "readwrite");
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+          transaction.objectStore("roadmaps").put({
+            schemaVersion: version,
+            id: "000000000001",
+            title: "Signals and systems",
+            theme: "frost",
+            tags: [],
+            settings: { lockMode: "strict", showLabels: "auto" },
+            constellationOrder: [],
+            galaxyLayout: {},
+            createdAt: "2026-01-01T00:00:00.000Z",
+            updatedAt: "2026-01-01T00:00:00.000Z",
+          });
+        });
+      } finally {
+        db.close();
+      }
+    }, schemaVersion);
+
+  await writeRoadmap(1);
+  await page.reload();
+  await expect(page.getByRole("listitem")).toHaveText("Signals and systems");
+
+  await writeRoadmap(2);
+  await page.reload();
+  await expect(page.getByRole("status")).toHaveText(
+    "Update Sovngarde to read this library.",
+  );
+});
