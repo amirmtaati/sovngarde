@@ -1,0 +1,20 @@
+[data-theme="ember"] {
+  --accent: #ff9f6b;
+  --line-lit: #ffc29a;
+  --star-available: #ffd9bf;
+  --sky-2: #2a1410;
+}
+
+[data-theme="verdant"] {
+  --accent: #7df0b4;
+  --line-lit: #a8f5cd;
+  --star-available: #c9fbe0;
+  --sky-2: #0c2620;
+}
+
+[data-theme="void"] {
+  --accent: #c3a6ff;
+  --line-lit: #d9c8ff;
+  --star-available: #e6dcff;
+  --sky-2: #1a1233;
+}

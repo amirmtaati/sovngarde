@@ -1,0 +1,41 @@
+"use client";
+
+import { MotionConfig } from "motion/react";
+import { type ReactNode, useId, useState } from "react";
+import { en } from "@/copy/en";
+
+type Theme = keyof typeof en.themes;
+
+function isTheme(value: string): value is Theme {
+  return Object.hasOwn(en.themes, value);
+}
+
+export function SkyShell({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<Theme>("frost");
+  const themeLabelId = useId();
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="sky-shell min-h-dvh" data-theme={theme}>
+        <header className="sky-header">
+          <label htmlFor={themeLabelId}>{en.themeLabel}</label>
+          <select
+            id={themeLabelId}
+            value={theme}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              if (isTheme(value)) setTheme(value);
+            }}
+          >
+            {Object.entries(en.themes).map(([id, title]) => (
+              <option key={id} value={id}>
+                {title}
+              </option>
+            ))}
+          </select>
+        </header>
+        {children}
+      </div>
+    </MotionConfig>
+  );
+}

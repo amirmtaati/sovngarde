@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./themes.css";
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--sky-0);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+}
+
+.sky-shell {
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --focus-ring: 0 0 0 2px var(--sky-1), 0 0 0 4px var(--accent);
+
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: radial-gradient(
+    120% 90% at 50% 110%,
+    var(--sky-2) 0%,
+    var(--sky-1) 45%,
+    var(--sky-0) 100%
+  );
+}
+
+.sky-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem;
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+.sky-header select {
+  min-block-size: 44px;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  color: var(--text-1);
+  background: var(--surface-glass-strong);
+}
+
+.sky-header select:hover,
+.sky-header select:active {
+  border-color: var(--accent);
+}
+
+.sky-header select:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.sky-header select:disabled {
+  opacity: 0.6;
+}
+
+.sky-intro {
+  align-self: center;
+  gap: 0.75rem;
+  padding-block: 2rem 5rem;
+}
+
+.sky-intro h1 {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 4rem);
+  letter-spacing: 0.06em;
+}
+
+.sky-intro p {
+  color: var(--text-2);
+  font-size: 1rem;
+}

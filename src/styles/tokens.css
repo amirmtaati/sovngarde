@@ -1,0 +1,36 @@
+:root {
+  --sky-0: #04060d;
+  --sky-1: #080d1a;
+  --sky-2: #0f1c33;
+  --surface-glass: rgb(14 22 40 / 0.62);
+  --surface-glass-strong: rgb(10 16 30 / 0.82);
+  --border-glass: rgb(200 225 255 / 0.12);
+  --text-1: #eaf4ff;
+  --text-2: #a9bdd6;
+  --text-3: #8298b4;
+  --accent: #7fd4ff;
+  --accent-soft: rgb(127 212 255 / 0.18);
+  --star-locked: #5b6b85;
+  --star-available: #bfe9ff;
+  --star-progress: #ffd08a;
+  --star-mastered: #fff6dc;
+  --line-dim: #3a4a66;
+  --line-lit: #9fdcff;
+  --danger: #ff7a8a;
+  --success: #7cf0c0;
+  --warning: #ffcf6e;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-float:
+    0 12px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+@theme inline {
+  --color-sky: var(--sky-1);
+  --color-accent: var(--accent);
+  --color-foreground: var(--text-1);
+  --font-display: var(--type-display), Georgia, serif;
+  --font-sans: var(--type-body), system-ui, sans-serif;
+  --font-mono: var(--type-mono), monospace;
+}
