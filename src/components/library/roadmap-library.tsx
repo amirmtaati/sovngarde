@@ -1,6 +1,7 @@
 "use client";
 
 import { liveQuery } from "dexie";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { en } from "@/copy/en";
 import { UpdateRequiredError } from "@/lib/schema/migrations";
@@ -38,7 +39,11 @@ export function RoadmapLibrary() {
       <h2>{copy.label}</h2>
       <ul>
         {state.roadmaps.map(({ id, title }) => (
-          <li key={id}>{title}</li>
+          <li key={id}>
+            <Link className="graph-link" href={`/r/${id}`}>
+              {title}
+            </Link>
+          </li>
         ))}
       </ul>
     </section>

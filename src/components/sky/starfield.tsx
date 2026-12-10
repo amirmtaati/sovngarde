@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
+import { SkyCameraOffset } from "./sky-camera-offset";
 
 const layers = [
-  { count: 160, radius: 0.4, opacity: 0.44, offset: 8 },
-  { count: 70, radius: 0.8, opacity: 0.65, offset: 14 },
-  { count: 24, radius: 1.35, opacity: 0.86, offset: 20 },
+  { count: 160, radius: 0.4, opacity: 0.44, offset: 8, cameraFactor: 0.03 },
+  { count: 70, radius: 0.8, opacity: 0.65, offset: 14, cameraFactor: 0.07 },
+  { count: 24, radius: 1.35, opacity: 0.86, offset: 20, cameraFactor: 0.14 },
 ];
 
 type Star = {
@@ -15,6 +16,7 @@ type Star = {
   opacity: number;
   phase: number;
   offset: number;
+  cameraFactor: number;
 };
 
 function makeStars(): Star[] {
@@ -24,7 +26,7 @@ function makeStars(): Star[] {
     return seed / 2 ** 32;
   }
 
-  return layers.flatMap(({ count, radius, opacity, offset }) =>
+  return layers.flatMap(({ count, radius, opacity, offset, cameraFactor }) =>
     Array.from({ length: count }, () => ({
       x: next(),
       y: next(),
@@ -32,6 +34,7 @@ function makeStars(): Star[] {
       opacity: opacity * (0.65 + next() * 0.35),
       phase: next() * Math.PI * 2,
       offset,
+      cameraFactor,
     })),
   );
 }
@@ -43,6 +46,7 @@ const meteorDuration = 600;
 
 export function Starfield() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const cameraOffset = useContext(SkyCameraOffset);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -58,6 +62,7 @@ export function Starfield() {
     let height = 0;
     let frame = 0;
     let lastDraw = 0;
+    let lastCamera = cameraOffset?.current;
     let lastMove = performance.now();
     let meteorStart = lastMove + 25_000 + Math.random() * 35_000;
     let targetX = 0;
@@ -69,6 +74,9 @@ export function Starfield() {
       if (!context) return;
       context.clearRect(0, 0, width, height);
       context.fillStyle = color;
+      const camera = cameraOffset?.current;
+      const shiftX = Math.max(-480, Math.min(480, camera?.x ?? 0));
+      const shiftY = Math.max(-480, Math.min(480, camera?.y ?? 0));
       for (const star of stars) {
         const twinkle = reduced
           ? 1
@@ -76,8 +84,14 @@ export function Starfield() {
         context.globalAlpha = star.opacity * twinkle;
         context.beginPath();
         context.arc(
-          star.x * width + (reduced ? 0 : parallaxX * star.offset),
-          star.y * height + (reduced ? 0 : parallaxY * star.offset),
+          star.x * width +
+            (reduced
+              ? 0
+              : parallaxX * star.offset + shiftX * star.cameraFactor),
+          star.y * height +
+            (reduced
+              ? 0
+              : parallaxY * star.offset + shiftY * star.cameraFactor),
           star.radius,
           0,
           Math.PI * 2,
@@ -107,6 +121,10 @@ export function Starfield() {
     }
 
     function tick(timestamp: number) {
+      if (cameraOffset?.current !== lastCamera) {
+        lastCamera = cameraOffset?.current;
+        lastMove = timestamp;
+      }
       if (
         timestamp - lastMove < idleAfter ||
         timestamp - lastDraw >= idleFrameInterval
@@ -174,7 +192,7 @@ export function Starfield() {
         resetPointer,
       );
     };
-  }, []);
+  }, [cameraOffset]);
 
   return <canvas ref={ref} className="sky-starfield" />;
 }

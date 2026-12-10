@@ -25,7 +25,7 @@ export function makeGraphContext(
   };
 }
 
-function isSatisfied(edge: Edge, ctx: GraphContext) {
+export function prerequisiteSatisfied(edge: Edge, ctx: GraphContext) {
   const status = ctx.progress.get(edge.from)?.status;
   return (
     status === "mastered" ||
@@ -35,7 +35,7 @@ function isSatisfied(edge: Edge, ctx: GraphContext) {
 
 export function unmetPrereqs(nodeId: string, ctx: GraphContext) {
   return (ctx.prerequisites.get(nodeId) ?? []).filter(
-    (edge) => !isSatisfied(edge, ctx),
+    (edge) => !prerequisiteSatisfied(edge, ctx),
   );
 }
 

@@ -3,6 +3,7 @@
 @import "./themes.css";
 @import "./atmosphere.css";
 @import "./glass.css";
+@import "./graph.css";
 
 :root {
   color-scheme: dark;

@@ -10,6 +10,11 @@
   --text-3: #8298b4;
   --accent: #7fd4ff;
   --accent-soft: rgb(127 212 255 / 0.18);
+  --graph-dim-edge: #657f9d;
+  --graph-edge-time: 420ms;
+  --graph-depth-stagger: 70ms;
+  --graph-breathe-time: 2.8s;
+  --graph-orbit-time: 60s;
   --star-field: #d7eaff;
   --vignette-edge: rgb(0 0 0 / 0.55);
   --scrim: rgb(4 6 13 / 0.72);

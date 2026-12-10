@@ -3,7 +3,7 @@
 - [x] M0 Scaffold — Next.js, strict TypeScript, Tailwind tokens, lint/test/CI, fonts, theme switching, empty SkyShell.
 - [x] M1 Atmosphere — starfield, aurora, vignette, noise, parallax, reduced motion, glass primitives, and `/dev/ui`.
 - [x] M2 Data core — schemas, migrations, repository, stores, graph logic with tests, and template loader.
-- [ ] M3 Graph renderer — graph canvas, camera, node and edge states, labels, semantic zoom, and minimap.
+- [x] M3 Graph renderer — graph canvas, camera, node and edge states, labels, semantic zoom, and minimap.
 - [ ] M4 Explore interactions — selection, tooltips, hold-to-advance, unlock cascade, plaque, undo, and keyboard navigation.
 - [ ] M5 Node panel — drawer/sheet, parts, references, notes, and deep links.
 - [ ] M6 Navigation — Observatory, Galaxy, camera choreography, rail, breadcrumb, and command palette.
@@ -61,3 +61,11 @@ The end-to-end theme smoke test passed in Chromium and WebKit.
 ### M2 verification
 
 Frozen install, typecheck, lint, 16 Vitest tests, content validation, link check, production build, and eight Playwright tests across Chromium and WebKit passed. Blank has no outbound references.
+
+## M3 graph renderer
+
+- Saved roadmaps open a constellation list and a read-only SVG graph. The home page also links to a standalone Signals and Systems sample at `/dev/graph`.
+- Skill shapes, rings, rank pips, prerequisite lines, and recommendation dashes reflect roadmap data. Zoom controls label density and line detail. Dense scenes cull offscreen nodes and edges.
+- The camera supports pointer pan, wheel and pinch zoom, keyboard focus, fit, and a draggable desktop minimap. Motion values update the camera transform and starfield parallax. Reduced motion uses immediate positioning with a short opacity transition.
+- The `@use-gesture/react` dependency handles drag, wheel, and pinch input.
+- Verification passed for type checking, lint, template validation, the production build, 19 unit tests, and 16 browser checks across Chromium and WebKit.

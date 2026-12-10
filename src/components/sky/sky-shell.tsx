@@ -1,9 +1,10 @@
 "use client";
 
 import { MotionConfig } from "motion/react";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { en } from "@/copy/en";
 import { SkyAtmosphere } from "./sky-atmosphere";
+import { SkyCameraOffset } from "./sky-camera-offset";
 
 type Theme = keyof typeof en.themes;
 
@@ -14,30 +15,33 @@ function isTheme(value: string): value is Theme {
 export function SkyShell({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("frost");
   const themeLabelId = useId();
+  const cameraOffset = useRef({ x: 0, y: 0 });
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="sky-shell min-h-dvh" data-theme={theme}>
-        <SkyAtmosphere />
-        <header className="sky-header">
-          <label htmlFor={themeLabelId}>{en.themeLabel}</label>
-          <select
-            id={themeLabelId}
-            value={theme}
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              if (isTheme(value)) setTheme(value);
-            }}
-          >
-            {Object.entries(en.themes).map(([id, title]) => (
-              <option key={id} value={id}>
-                {title}
-              </option>
-            ))}
-          </select>
-        </header>
-        {children}
-      </div>
+      <SkyCameraOffset.Provider value={cameraOffset}>
+        <div className="sky-shell min-h-dvh" data-theme={theme}>
+          <SkyAtmosphere />
+          <header className="sky-header">
+            <label htmlFor={themeLabelId}>{en.themeLabel}</label>
+            <select
+              id={themeLabelId}
+              value={theme}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                if (isTheme(value)) setTheme(value);
+              }}
+            >
+              {Object.entries(en.themes).map(([id, title]) => (
+                <option key={id} value={id}>
+                  {title}
+                </option>
+              ))}
+            </select>
+          </header>
+          {children}
+        </div>
+      </SkyCameraOffset.Provider>
     </MotionConfig>
   );
 }
