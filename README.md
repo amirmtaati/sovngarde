@@ -1,10 +1,10 @@
-# Constellate
+# Sovngarde
 
 _Chart what you learn._
 
-Constellate is a local-first dashboard and editor for learning roadmaps. Skills appear as stars, prerequisites connect them, and related skills form constellations. The project targets exploring and authoring roadmaps, tracking progress, attaching references to skills and their parts, and sharing roadmaps without an account.
+Sovngarde is a local-first dashboard and editor for learning roadmaps. Skills appear as stars, prerequisites connect them, and related skills form constellations. The project targets exploring and authoring roadmaps, tracking progress, attaching references to skills and their parts, and sharing roadmaps without an account.
 
-This repository currently contains **M0, the application scaffold**. The home page loads a persistent sky shell and lets you preview Frost, Ember, Verdant, and Void. The preview resets on a full reload.
+The home page has a layered starfield, pointer parallax, drifting auroras, and four themes: Frost, Ember, Verdant, and Void. The sky respects your system’s reduced-motion preference. Theme selection lasts while the app is open and resets on a full reload. Open [the interface preview](http://localhost:3000/dev/ui) after starting the dev server to try the glass components.
 
 ## Run locally
 
@@ -29,14 +29,15 @@ pnpm exec playwright install --with-deps chromium webkit
 pnpm test:e2e
 ```
 
-The Playwright smoke test runs against the production build. GitHub Actions runs these checks on pushes to `main` and on pull requests.
+The Playwright browser tests run against the production build. GitHub Actions runs these checks on pushes to `main` and on pull requests.
 
 ## Repository guide
 
 | Path                  | Contents                                            |
 | --------------------- | --------------------------------------------------- |
 | `src/app/`            | Next.js App Router entry points and root layout     |
-| `src/components/sky/` | The persistent sky shell and theme preview          |
+| `src/components/sky/` | The persistent sky, atmosphere, and theme preview   |
+| `src/components/ui/`  | Shared glass buttons and dialogs                    |
 | `src/styles/`         | Tailwind CSS v4, design tokens, and theme overrides |
 | `src/lib/motion/`     | Shared animation timings and spring presets         |
 | `src/copy/`           | English interface copy                              |

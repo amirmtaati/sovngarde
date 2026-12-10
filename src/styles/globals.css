@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./themes.css";
+@import "./atmosphere.css";
+@import "./glass.css";
 
 :root {
   color-scheme: dark;
@@ -18,12 +20,10 @@ body {
 
   display: grid;
   grid-template-rows: auto 1fr;
-  background: radial-gradient(
-    120% 90% at 50% 110%,
-    var(--sky-2) 0%,
-    var(--sky-1) 45%,
-    var(--sky-0) 100%
-  );
+  position: relative;
+  isolation: isolate;
+  --aurora-primary: color-mix(in srgb, var(--accent) 14%, transparent);
+  --aurora-secondary: color-mix(in srgb, var(--line-lit) 11%, transparent);
 }
 
 .sky-header {

@@ -1,0 +1,86 @@
+.sky-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 90% at 50% 110%,
+    var(--sky-2) 0%,
+    var(--sky-1) 45%,
+    var(--sky-0) 100%
+  );
+}
+
+.sky-aurora {
+  position: absolute;
+  inline-size: 88vmax;
+  block-size: 57vmax;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  animation: aurora-drift var(--aurora-duration) ease-in-out infinite alternate;
+}
+
+.sky-aurora-first {
+  --aurora-duration: var(--aurora-slow);
+  --aurora-tilt: -23deg;
+  --aurora-travel: 11vw;
+
+  inset-block-start: -24vmax;
+  inset-inline-start: -20vmax;
+  background: radial-gradient(ellipse, var(--aurora-primary), transparent 67%);
+}
+
+.sky-aurora-second {
+  --aurora-duration: var(--aurora-slower);
+  --aurora-tilt: 28deg;
+  --aurora-travel: -12vw;
+
+  inset-block-end: -23vmax;
+  inset-inline-end: -24vmax;
+  background: radial-gradient(
+    ellipse,
+    var(--aurora-secondary),
+    transparent 67%
+  );
+}
+
+.sky-starfield,
+.sky-vignette,
+.sky-noise {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.sky-vignette {
+  background: radial-gradient(
+    ellipse,
+    transparent 38%,
+    var(--vignette-edge) 100%
+  );
+}
+
+.sky-noise {
+  background-image: url("/textures/noise.png");
+  opacity: var(--noise-opacity);
+}
+
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(var(--aurora-tilt)) scale(1);
+  }
+
+  to {
+    transform: translate3d(var(--aurora-travel), 9vh, 0)
+      rotate(var(--aurora-tilt)) scale(1.13);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-aurora {
+    animation: none;
+    transform: rotate(var(--aurora-tilt));
+  }
+}

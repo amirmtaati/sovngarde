@@ -1,4 +1,4 @@
-# SPEC.md — Constellate
+# SPEC.md — Sovngarde
 
 > A web dashboard and editor for skill trees and learning roadmaps, rendered as constellations on a night sky.
 
@@ -8,7 +8,7 @@ Status: v1 specification · Audience: implementing agent + maintainers · Compan
 
 ## 1. Vision
 
-Learning paths are usually flat lists or boring boxes-and-arrows charts. Constellate turns a roadmap into a **sky you want to explore**: every skill is a star, every prerequisite is a line of light, every skill group is a constellation. As you learn, lines ignite, stars brighten, and the sky fills with light. The same app lets anyone **author** a complete roadmap — nodes, prerequisites, sub-parts, and curated reference links — and share it.
+Learning paths are usually flat lists or boring boxes-and-arrows charts. Sovngarde turns a roadmap into a **sky you want to explore**: every skill is a star, every prerequisite is a line of light, every skill group is a constellation. As you learn, lines ignite, stars brighten, and the sky fills with light. The same app lets anyone **author** a complete roadmap — nodes, prerequisites, sub-parts, and curated reference links — and share it.
 
 Design pillars:
 
@@ -221,7 +221,7 @@ Purpose: pick or create a roadmap. Feels like entering an observatory at night.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ ✦ CONSTELLATE                                        [⌘K Search]  [⚙]        │
+│ ✦ SOVNGARDE                                        [⌘K Search]  [⚙]        │
 │                                                                              │
 │            Your Skies                                                        │
 │   ┌───────────────┐ ┌───────────────┐ ┌───────────────┐ ┌ ─ ─ ─ ─ ─ ─ ┐      │
@@ -407,11 +407,11 @@ Toggle via the top-bar segmented control or `E`. Transition (§11.4): a thin acc
 
 ### 8.7 Share, import, export
 
-- **Export JSON bundle** (`.constellate.json`): structure + progress optional (checkbox "Include my progress"). File name `roadmap-title.constellate.json`.
+- **Export JSON bundle** (`.sovngarde.json`): structure + progress optional (checkbox "Include my progress"). File name `roadmap-title.sovngarde.json`.
 - **Share link:** structure only (no progress/notes) compressed with `lz-string` into `/view#d=…`. If payload > 100 KB compressed, show a message recommending file export. Dialog shows link + copy button + QR (optional v1.1).
 - **Shared viewer:** identical Constellation/Galaxy UI in read-only Explore mode; banner "You're viewing a shared roadmap" with **Copy to my library** button (assigns fresh IDs).
 - **Poster export:** from a constellation view, "Export image" → PNG (2×) or SVG of the current constellation with title/plaque, on the sky background, rendered offscreen. Includes subtle attribution line.
-- **Import:** drop zone for `.constellate.json`; Zod validation with human-readable error list; conflict choice ("Import as new" default / "Replace existing" when IDs collide).
+- **Import:** drop zone for `.sovngarde.json`; Zod validation with human-readable error list; conflict choice ("Import as new" default / "Replace existing" when IDs collide).
 
 ### 8.8 Settings
 
@@ -580,7 +580,7 @@ Everything above ships with Vitest suites including property-style tests (random
 ## 13. Persistence, sync-readiness, and safety
 
 - Write-behind debounced saves; `beforeunload` flush; `navigator.storage.persist()` requested after first roadmap creation.
-- Multi-tab: `BroadcastChannel("constellate")` notifies other tabs of changes; they reload affected roadmap state; last-write-wins at the record level (`updatedAt`).
+- Multi-tab: `BroadcastChannel("sovngarde")` notifies other tabs of changes; they reload affected roadmap state; last-write-wins at the record level (`updatedAt`).
 - Data safety: before any destructive import/replace, auto-snapshot the previous roadmap into a `meta` "trash" slot (kept 30 days, restorable from Settings → Data).
 - Sync-ready: every record has `id`, `updatedAt`; deletions create tombstones in `meta` — a future remote `Repository` can reconcile.
 - **Security:** Zod validate everything; URL allowlist (`http`/`https`); sanitize markdown; strip control characters from titles; cap sizes (title 80, body 20 k chars, nodes per constellation 500, resources per node 50, import file 5 MB); `Content-Security-Policy` header via `next.config` (no inline scripts except Next's nonce, `img-src 'self' data: blob:`, `connect-src 'self'`).
@@ -771,4 +771,4 @@ Cross-links to render as beacons include: `stats→ml-core`, `calc-n→linreg`, 
 Outline-only stubs for future templates, authored the same way after M8: **Embedded Systems & Robotics** (control theory, microcontrollers, RTOS, sensor fusion, ROS 2, SLAM), **Web Development**, **Linux & Systems Programming**. Do not invent links; research and verify each source before adding.
 
 ## Appendix C — Naming and branding
-Product name: **Constellate**. Tagline: *Chart what you learn.* Logo: a small four-point star connected by two thin lines to two dimmer stars (original mark, SVG). Favicon: the lit star on `--sky-1`.
+Product name: **Sovngarde**. Tagline: *Chart what you learn.* Logo: a small four-point star connected by two thin lines to two dimmer stars (original mark, SVG). Favicon: the lit star on `--sky-1`.

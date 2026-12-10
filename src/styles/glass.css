@@ -1,0 +1,155 @@
+.glass-panel {
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+.glass-button {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  background: var(--surface-glass-strong);
+  color: var(--text-1);
+  font-weight: 600;
+  transition: transform var(--motion-fast) var(--ease-ui);
+}
+
+.glass-button[data-variant="primary"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.glass-button:hover:where(:enabled) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, var(--sky-1));
+  transform: translateY(-1px);
+}
+
+.glass-button:active:where(:enabled) {
+  transform: scale(0.97);
+}
+
+.glass-button:disabled {
+  color: var(--text-3);
+}
+
+.glass-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: var(--scrim);
+}
+
+.glass-dialog {
+  position: fixed;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  z-index: 5;
+  inline-size: min(30rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  overflow: auto;
+  transform: translateY(-50%);
+  background: var(--surface-glass-strong);
+}
+
+.glass-dialog-overlay[data-state="open"],
+.glass-dialog[data-state="open"] {
+  animation: glass-enter var(--motion-fast) var(--ease-ui);
+}
+
+@keyframes glass-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.glass-dialog-title,
+.ui-preview h1,
+.ui-preview h2 {
+  font-family: var(--font-display);
+}
+
+.glass-dialog-title,
+.ui-preview h2 {
+  font-size: 1.25rem;
+}
+
+.glass-dialog-description,
+.ui-preview-panel p {
+  margin-block-start: 0.5rem;
+  color: var(--text-2);
+}
+
+.glass-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 1.5rem;
+}
+
+.ui-preview {
+  gap: 1.25rem;
+  padding-block-start: clamp(1rem, 8vh, 5rem);
+}
+
+.ui-preview-home {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  justify-self: start;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+}
+
+.ui-preview-home:hover,
+.ui-preview-home:active {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.glass-button:focus-visible,
+.ui-preview-home:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.ui-preview h1 {
+  font-size: clamp(1.8rem, 6vw, 3rem);
+}
+
+.ui-preview-panel {
+  padding: clamp(1.25rem, 5vw, 2rem);
+}
+
+.ui-preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-button {
+    transition: none;
+  }
+
+  .glass-button:hover:where(:enabled),
+  .glass-button:active:where(:enabled) {
+    transform: none;
+  }
+
+  .glass-dialog-overlay[data-state="open"],
+  .glass-dialog[data-state="open"] {
+    animation: none;
+  }
+}

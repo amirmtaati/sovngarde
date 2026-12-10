@@ -1,4 +1,4 @@
-# AGENT.md — Constellate
+# AGENT.md — Sovngarde
 
 Instructions for any coding agent working in this repository. Read this file fully, then read `SPEC.md` before writing code. `SPEC.md` is the source of truth for *what* to build; this file is the source of truth for *how* to work.
 
@@ -6,7 +6,7 @@ Instructions for any coding agent working in this repository. Read this file ful
 
 ## 1. Project in one paragraph
 
-**Constellate** is a web dashboard and editor for skill trees and learning roadmaps. Skills are stars, prerequisites are lines, and each skill group is a constellation on a night sky. The look and feel are inspired by the constellation-based perk screen of classic fantasy RPGs: dark sky, glowing nodes, lines that light up as you progress, a camera that flies between constellations. Users can **explore/track** a roadmap and **edit/author** full roadmaps (for example an ML roadmap), attaching reference links to every skill and to its sub-parts. Local-first, no account required.
+**Sovngarde** is a web dashboard and editor for skill trees and learning roadmaps. Skills are stars, prerequisites are lines, and each skill group is a constellation on a night sky. The look and feel are inspired by the constellation-based perk screen of classic fantasy RPGs: dark sky, glowing nodes, lines that light up as you progress, a camera that flies between constellations. Users can **explore/track** a roadmap and **edit/author** full roadmaps (for example an ML roadmap), attaching reference links to every skill and to its sub-parts. Local-first, no account required.
 
 ## 2. Stack (do not substitute without asking)
 

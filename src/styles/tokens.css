@@ -10,6 +10,14 @@
   --text-3: #8298b4;
   --accent: #7fd4ff;
   --accent-soft: rgb(127 212 255 / 0.18);
+  --star-field: #d7eaff;
+  --vignette-edge: rgb(0 0 0 / 0.55);
+  --scrim: rgb(4 6 13 / 0.72);
+  --noise-opacity: 0.03;
+  --aurora-slow: 64s;
+  --aurora-slower: 86s;
+  --motion-fast: 160ms;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
   --star-locked: #5b6b85;
   --star-available: #bfe9ff;
   --star-progress: #ffd08a;

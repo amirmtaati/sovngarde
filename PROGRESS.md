@@ -1,7 +1,7 @@
-# Constellate progress
+# Sovngarde progress
 
 - [x] M0 Scaffold — Next.js, strict TypeScript, Tailwind tokens, lint/test/CI, fonts, theme switching, empty SkyShell.
-- [ ] M1 Atmosphere — starfield, aurora, vignette, noise, parallax, reduced motion, glass primitives, and `/dev/ui`.
+- [x] M1 Atmosphere — starfield, aurora, vignette, noise, parallax, reduced motion, glass primitives, and `/dev/ui`.
 - [ ] M2 Data core — schemas, migrations, repository, stores, graph logic with tests, and template loader.
 - [ ] M3 Graph renderer — graph canvas, camera, node and edge states, labels, semantic zoom, and minimap.
 - [ ] M4 Explore interactions — selection, tooltips, hold-to-advance, unlock cascade, plaque, undo, and keyboard navigation.
@@ -14,7 +14,7 @@
 
 ## Decisions
 
-- The product is named Constellate as specified. The repository is named `sovngarde`.
+- The product, app package, and repository use the Sovngarde name.
 - M0 theme selection previews a theme for the mounted shell. Persistent appearance settings can build on it in a later milestone.
 - Fonts are installed from pinned Fontsource packages and bundled with `next/font/local`. The build and browser serve them without a remote font fetch.
 - Empty feature directories and commands that require the data core or templates will be added with those milestones.
@@ -34,3 +34,10 @@
 
 Frozen install, typecheck, lint, component tests, and production build passed.
 The end-to-end theme smoke test passed in Chromium and WebKit.
+
+## M1 atmosphere
+
+- The persistent shell renders a Canvas 2D starfield, two CSS auroras, vignette, and original noise texture. Pointer parallax is active with motion enabled, and camera-driven parallax belongs to M3.
+- The `/dev/ui` route previews the glass surface, button states, and a keyboard-operable modal.
+- Radix Dialog supplies focus containment, Escape dismissal, and focus restoration for the modal.
+- The frozen install, typecheck, lint, Vitest, production build, and all six Chromium and WebKit checks passed. Browser layout checks covered 360, 768, 1280, and 1920 px.
