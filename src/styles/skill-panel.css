@@ -1,0 +1,342 @@
+.skill-panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 3;
+  inline-size: 420px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-glass-strong);
+  font-size: 0.89rem;
+  overflow-wrap: anywhere;
+}
+.skill-panel header {
+  padding: 0.65rem 1rem 1rem;
+  border-block-end: 1px solid var(--border-glass);
+  text-align: center;
+}
+.skill-row,
+.skill-resource,
+.skill-part label {
+  display: flex;
+  align-items: center;
+}
+.skill-row,
+.skill-resource {
+  justify-content: space-between;
+}
+.skill-panel h2 {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  letter-spacing: 0.03em;
+}
+.skill-panel :where(h2) span {
+  color: var(--accent);
+}
+.skill-panel h2 [data-state="mastered"] {
+  color: var(--star-mastered);
+}
+.skill-panel h2 [data-state="in_progress"] {
+  color: var(--star-progress);
+}
+.skill-panel small {
+  display: block;
+  color: var(--text-2);
+  font-size: 0.78rem;
+}
+.skill-panel button,
+.skill-panel summary,
+.skill-part label,
+.skill-resource a {
+  min-block-size: 44px;
+  cursor: pointer;
+}
+.skill-panel button {
+  min-inline-size: 44px;
+  color: var(--accent);
+  border-radius: var(--radius-sm);
+  padding-inline: 0.4rem;
+}
+.skill-panel :where(header) button {
+  font-size: 1.55rem;
+}
+.skill-panel :is(button, summary, label, a):hover {
+  background: var(--accent-soft);
+}
+.skill-panel :is(button, summary, label, a):active {
+  color: var(--text-1);
+}
+.skill-panel :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.skill-panel .skill-grip {
+  display: none;
+}
+.skill-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.3rem 2rem;
+  scrollbar-color: var(--line-dim) transparent;
+}
+.skill-scroll section {
+  margin-block-start: 1rem;
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--border-glass);
+}
+.skill-scroll h3 {
+  font-size: 0.75rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--accent);
+  margin-block-end: 0.5rem;
+}
+.skill-status {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--sky-1);
+  border-radius: var(--radius-sm);
+}
+.skill-status button {
+  position: relative;
+  isolation: isolate;
+  font-size: 0.81rem;
+  padding: 0;
+  color: var(--text-2);
+}
+.skill-status button[aria-pressed="true"] {
+  color: var(--text-1);
+}
+.skill-status span {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-soft);
+  border-radius: inherit;
+  z-index: -1;
+}
+.skill-panel .skill-hold {
+  inline-size: 100%;
+  margin-block-start: 0.7rem;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+  touch-action: none;
+  user-select: none;
+}
+.skill-panel .skill-hold[data-charging="true"] {
+  background: var(--accent);
+  color: var(--sky-1);
+}
+.skill-panel .skill-chip {
+  background: var(--sky-2);
+  margin-block: 0.2rem 0.1rem;
+  margin-inline-end: 0.3rem;
+  padding-inline: 0.7rem;
+}
+.skill-part label {
+  gap: 0.7rem;
+}
+.skill-part input {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.skill-part details {
+  padding-inline-start: 1.8rem;
+}
+.skill-part summary {
+  color: var(--accent);
+  line-height: 44px;
+}
+.skill-resource {
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  margin-block: 0.6rem;
+  position: relative;
+  background: var(--sky-2);
+  border-radius: var(--radius-sm);
+}
+.skill-resource a {
+  padding: 0.7rem;
+  flex: 1;
+  min-inline-size: 0;
+}
+.skill-resource b {
+  font-weight: 500;
+}
+.skill-resource small {
+  margin-block-start: 0.25rem;
+}
+.skill-resource [role="status"] {
+  inline-size: 100%;
+  padding: 0.4rem;
+}
+.skill-hint {
+  display: block;
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+@media (hover: hover) {
+  .skill-hint {
+    display: none;
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline: 0;
+    padding: 0.6rem;
+    background: var(--sky-0);
+    border-radius: var(--radius-sm);
+    z-index: 1;
+  }
+  .skill-resource:is(:hover, :focus-within) .skill-hint {
+    display: block;
+  }
+}
+.skill-panel textarea {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 8rem;
+  background: var(--sky-1);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem;
+}
+.skill-prose {
+  color: var(--text-2);
+  line-height: 1.65;
+}
+.skill-prose a {
+  text-decoration: underline;
+  color: var(--accent);
+}
+.skill-prose :is(ul, ol) {
+  list-style: revert;
+  padding-inline-start: 1.2rem;
+}
+.skill-prose pre {
+  white-space: pre-wrap;
+}
+@media (width < 1280px) {
+  .skill-panel {
+    inline-size: 380px;
+  }
+}
+@media (768px <= width < 1024px) {
+  .skill-panel {
+    inline-size: 360px;
+    box-shadow: 0 0 0 100vw color-mix(in srgb, var(--sky-0) 20%, transparent);
+  }
+}
+@media (width < 768px) {
+  .skill-panel {
+    position: fixed;
+    inset: auto 0 0;
+    inline-size: 100%;
+    block-size: 62dvh;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .skill-panel[data-snap="32"] {
+    block-size: 32dvh;
+  }
+  .skill-panel[data-snap="92"] {
+    block-size: 92dvh;
+  }
+  .skill-panel header {
+    padding-block: 0 0.5rem;
+  }
+  .skill-panel .skill-grip {
+    display: grid;
+    inline-size: 100%;
+    place-content: center;
+    touch-action: none;
+  }
+  .skill-grip span {
+    inline-size: 3rem;
+    block-size: 4px;
+    background: var(--text-3);
+    border-radius: var(--radius-sm);
+  }
+  .skill-panel textarea {
+    font-size: 1rem;
+  }
+  .graph-frame:has(.skill-panel) .explore-toast {
+    position: fixed;
+    z-index: 4;
+    inset-block: 0 auto;
+    pointer-events: none;
+  }
+  .explore-toast button {
+    pointer-events: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skill-panel :where(h2) span {
+    display: inline-block;
+    animation: skill-glow var(--graph-breathe-time) infinite alternate;
+  }
+  @keyframes skill-glow {
+    from {
+      opacity: 0.55;
+      transform: scale(0.88);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+  }
+}
+.skill-panel button:disabled,
+.skill-part label:has(:disabled) {
+  color: var(--text-3);
+  cursor: default;
+  background: transparent;
+}
+
+@media (width >= 768px) {
+  .graph-frame:has(.skill-panel) .explore-toast {
+    inset-inline-end: min(45%, 420px);
+    max-inline-size: calc(100% - min(45%, 420px) - 2rem);
+    z-index: 4;
+  }
+}
+@media (width < 1024px) {
+  .graph-frame:has(.skill-panel)
+    :is(.graph-legend, .explore-plaque, .graph-minimap) {
+    display: none;
+  }
+}
+@property --hold-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.skill-hold::before {
+  content: "";
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-end: 0.55em;
+  vertical-align: middle;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: conic-gradient(currentColor var(--hold-angle), transparent 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skill-hold[data-charging="true"]::before {
+    animation: skill-fill 550ms linear forwards;
+  }
+  @keyframes skill-fill {
+    to {
+      --hold-angle: 360deg;
+    }
+  }
+}
+@media (1024px <= width < 1280px) {
+  .graph-frame:has(.skill-panel) :is(.graph-legend, .explore-plaque) {
+    inset-inline-end: 380px;
+    max-inline-size: calc(100% - 560px);
+  }
+}

@@ -3,6 +3,7 @@ import { en } from "@/copy/en";
 import {
   advanceSkill,
   type ProgressEdit,
+  type SkillAction,
   tierIndex,
 } from "@/lib/graph/explore";
 import { constellationProgress } from "@/lib/graph/progress";
@@ -23,7 +24,7 @@ export function useExplore(
     const timer = setTimeout(() => setBanner(""), 1800);
     return () => clearTimeout(timer);
   }, [banner]);
-  const busy = useRef(false);
+  const pendingWrites = useRef(0);
   useEffect(() => {
     if (!edit) return;
     const timer = setTimeout(() => {
@@ -32,13 +33,37 @@ export function useExplore(
     }, 6000);
     return () => clearTimeout(timer);
   }, [edit]);
-  async function advance(id: string) {
-    if (busy.current) return;
-    busy.current = true;
+  async function advance(
+    id: string,
+    action: SkillAction = { type: "advance" },
+  ) {
+    if (action.type === "note") {
+      if (repository)
+        await repository.advanceSkill(source.roadmap.id, id, action);
+      else
+        setPreview((current) => {
+          const edit = advanceSkill(current, id, action);
+          return edit
+            ? {
+                ...current,
+                progress: [
+                  ...current.progress.filter((p) => p.nodeId !== id),
+                  edit.after,
+                ],
+              }
+            : current;
+        });
+      if (edit?.nodeId === id) {
+        setEdit(undefined);
+        setMessage("");
+      }
+      return;
+    }
+    pendingWrites.current++;
     try {
       const change = repository
-        ? await repository.advanceSkill(source.roadmap.id, id)
-        : advanceSkill(bundle, id);
+        ? await repository.advanceSkill(source.roadmap.id, id, action)
+        : advanceSkill(bundle, id, action);
       if (!change) return;
       if (!repository)
         setPreview({
@@ -73,9 +98,7 @@ export function useExplore(
             change.override ? en.explore.override : "",
             en.explore.message(
               title.title,
-              en.graph.states[
-                change.after.status === "mastered" ? "mastered" : "in_progress"
-              ],
+              en.panel.status[change.after.status],
               change.after.rank,
               title.maxRank,
               change.unlocked.length,
@@ -87,12 +110,12 @@ export function useExplore(
     } catch {
       setMessage(en.explore.failed);
     } finally {
-      busy.current = false;
+      pendingWrites.current--;
     }
   }
   async function undo() {
-    if (!edit || busy.current) return;
-    busy.current = true;
+    if (!edit || pendingWrites.current) return;
+    pendingWrites.current++;
     try {
       const ok = repository ? await repository.undoAdvance(edit) : true;
       if (!repository)
@@ -109,7 +132,7 @@ export function useExplore(
     } catch {
       setMessage(en.explore.failed);
     } finally {
-      busy.current = false;
+      pendingWrites.current--;
     }
   }
   return { bundle, edit, banner, message, advance, undo };

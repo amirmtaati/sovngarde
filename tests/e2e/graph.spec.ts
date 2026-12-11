@@ -174,7 +174,12 @@ test("holds to unlock a successor, undoes mastery, and persists progress on relo
   await page.goto("/r/signalsDemo1/signalsGroup");
   const node = page.locator('[data-node-hit="sig000000002"]');
   const next = page.locator('[data-node-hit="sig000000006"]');
+  await expect(page.getByRole("application")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
   await node.focus();
+  await expect(node).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/node=sig000000002/);
   await page.keyboard.press("Space");
@@ -228,4 +233,77 @@ test("previews a skill, charges it by pointer and explains locked skills", async
     .getByRole("button", { name: previewBundle.nodes[2]?.title, exact: true })
     .click();
   await expect(node).toBeFocused();
+});
+
+test("deep links open a checklist, save Markdown notes and expose safe links", async ({
+  page,
+}) => {
+  await installRoadmap(page, previewBundle);
+  await page.goto("/r/signalsDemo1/signalsGroup?node=sig000000003");
+  const panel = page.getByRole("region", {
+    name: "System Properties",
+    exact: true,
+  });
+  await panel.getByLabel("Test superposition").check();
+  await expect(
+    panel.getByRole("button", { name: "In progress", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await panel.locator("summary").click();
+  const reference = panel.getByRole("link", { name: /MIT OpenCourseWare/ });
+  await expect(reference).toHaveAttribute("target", "_blank");
+  await expect(reference).toHaveAttribute(
+    "rel",
+    "noopener noreferrer nofollow",
+  );
+  await page
+    .context()
+    .route("https://ocw.mit.edu/**", (route) =>
+      route.fulfill({ body: "Signals" }),
+    );
+  const popup = page.waitForEvent("popup");
+  await reference.click();
+  await (await popup).close();
+  await panel.getByLabel("Compare time shifts").check();
+  await expect(
+    panel.getByText("All parts complete", { exact: false }),
+  ).toBeVisible();
+  await panel
+    .getByRole("textbox")
+    .fill(
+      "**Review** [unsafe](javascript:alert) ![image](https://example.org/a.png)",
+    );
+  await panel.getByRole("button", { name: "Preview" }).click();
+  await expect(panel.locator("strong", { hasText: "Review" })).toBeVisible();
+  await expect(panel.locator(".skill-prose a, .skill-prose img")).toHaveCount(
+    0,
+  );
+  await expect(panel.getByText("Saved", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(panel.getByLabel("Test superposition")).toBeChecked();
+  await expect(panel.getByRole("textbox")).toHaveValue(/Review/);
+  await panel.getByRole("button", { name: "Mark mastered" }).click();
+  await expect(
+    panel.getByRole("button", { name: "Mastered", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(page).not.toHaveURL(/node=/);
+});
+test("mobile sheet snaps through three sizes and walks skills", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dev/graph?node=sig000000003");
+  const handle = page.getByRole("button", { name: "Resize skill panel" });
+  const sheet = page.locator(".skill-panel");
+  for (const height of [62, 92, 32]) {
+    await expect(sheet).toHaveAttribute("data-snap", String(height));
+    expect(Math.round((await sheet.boundingBox())?.height ?? 0)).toBeCloseTo(
+      (844 * height) / 100,
+      0,
+    );
+    await handle.click();
+  }
+  await page.getByRole("button", { name: "Next skill" }).click();
+  await expect(page).not.toHaveURL(/node=sig000000003/);
 });

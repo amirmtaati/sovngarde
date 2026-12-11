@@ -85,6 +85,39 @@ export const previewBundle = roadmapBundleSchema.parse({
     y,
     tier,
     kind,
+    ...(index === 3
+      ? {
+          body: en.panel.sampleBody,
+          parts: [
+            {
+              id: "signalPart01",
+              title: en.panel.samplePart,
+              resources: [
+                {
+                  id: "signalRef001",
+                  title: en.panel.sampleLink,
+                  type: "course",
+                  url: "https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/",
+                  free: true,
+                  primary: true,
+                  note: en.panel.sampleHint,
+                },
+              ],
+            },
+            { id: "signalPart02", title: en.panel.sampleSecond },
+          ],
+          resources: [
+            {
+              id: "signalRef002",
+              title: en.panel.sampleDocs,
+              type: "docs",
+              url: "https://docs.scipy.org/doc/scipy/reference/signal.html",
+              free: true,
+              primary: true,
+            },
+          ],
+        }
+      : {}),
     maxRank: index < 3 ? 3 : 1,
   })),
   edges: connections.map(([from, to, kind], index) => ({

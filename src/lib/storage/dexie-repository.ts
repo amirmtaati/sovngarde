@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { advanceSkill, type ProgressEdit } from "../graph/explore";
+import {
+  advanceSkill,
+  type ProgressEdit,
+  type SkillAction,
+} from "../graph/explore";
 import {
   progressFitsNode,
   type RoadmapBundle,
@@ -146,10 +150,10 @@ export class DexieRepository implements Repository {
     }
   }
 
-  async advanceSkill(roadmapId: string, nodeId: string) {
+  async advanceSkill(roadmapId: string, nodeId: string, action?: SkillAction) {
     return this.db.transaction("rw", this.db.tables, async () => {
       const current = await this.readBundle(roadmapId);
-      const edit = current && advanceSkill(current, nodeId);
+      const edit = current && advanceSkill(current, nodeId, action);
       if (edit) await this.db.progress.put(edit.after);
       return edit ?? undefined;
     });

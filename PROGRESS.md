@@ -5,7 +5,7 @@
 - [x] M2 Data core — schemas, migrations, repository, stores, graph logic with tests, and template loader.
 - [x] M3 Graph renderer — graph canvas, camera, node and edge states, labels, semantic zoom, and minimap.
 - [x] M4 Explore interactions — selection, tooltips, hold-to-advance, unlock cascade, plaque, undo, and keyboard navigation.
-- [ ] M5 Node panel — drawer/sheet, parts, references, notes, and deep links.
+- [x] M5 Node panel — drawer/sheet, parts, references, notes, and deep links.
 - [ ] M6 Navigation — Observatory, Galaxy, camera choreography, rail, breadcrumb, and command palette.
 - [ ] M7 Editor — tools, graph editing, inspector, undo/redo, auto-layout, and settings dialogs.
 - [ ] M8 Import/Export/Share — bundles, outline import, share viewer, poster export, and templates including ML.
@@ -76,3 +76,12 @@ Frozen install, typecheck, lint, 16 Vitest tests, content validation, link check
 - A single-rank skill starts on the first hold and reaches mastery on the second. Multi-rank skills gain one rank per hold. Enter on the selected skill’s action provides an immediate keyboard alternative.
 - Stored roadmaps advance inside an IndexedDB transaction. Undo restores the previous record and detects intervening progress edits. The sample keeps changes for the current visit.
 - The compact selection card supports exploration now. M5 expands it into the full node panel with parts, references, and notes.
+
+## M5 Skill panel
+
+- Select a star or open its validated node URL to focus the camera and inspect the skill. Previous and next follow prerequisite order within the constellation. The desktop drawer becomes a three-height sheet on phones.
+- Status, rank, and checklist changes use the same transaction and undo path as hold-to-advance. The first check starts a skill. Completion prompts for mastery. Resetting progress clears rank and checkmarks and preserves notes.
+- Notes autosave after 300 ms of idle time and flush on blur. The sample keeps notes in memory. Saved roadmaps use IndexedDB. Strict locks still allow taking notes.
+- Added react-markdown for formatted overviews and note previews, and rehype-sanitize to filter untrusted markup. External links use HTTP(S) only. Remote images are suppressed.
+- The System Properties sample includes a checklist with MIT OpenCourseWare and SciPy references.
+- Verified typecheck, lint, production build, template validation, 23 unit tests, and 24 browser tests in Chromium and WebKit. Inspected layouts at 360, 768, 1280 and 1920 px. Both sample reference URLs returned HTTP 200.

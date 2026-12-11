@@ -4,6 +4,7 @@
 @import "./atmosphere.css";
 @import "./glass.css";
 @import "./graph.css";
+@import "./skill-panel.css";
 
 :root {
   color-scheme: dark;

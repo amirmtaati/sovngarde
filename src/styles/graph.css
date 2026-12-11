@@ -483,7 +483,6 @@
   color: var(--text-2);
   font-size: 0.84rem;
 }
-.explore-card button,
 .explore-toast button,
 .explore-plaque button {
   min-block-size: 44px;
@@ -491,13 +490,6 @@
   padding-inline: 0.4rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-.explore-card button:disabled {
-  color: var(--text-3);
-  cursor: default;
-}
-.explore-card button[data-charging="true"] {
-  outline: 1px solid var(--accent);
 }
 .explore-toast,
 .explore-banner {

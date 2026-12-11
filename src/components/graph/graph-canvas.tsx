@@ -1,8 +1,10 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
 import {
   type KeyboardEvent,
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useMemo,
@@ -16,6 +18,7 @@ import { buildScene, guideStars, type SceneNode } from "@/lib/graph/scene";
 import { spatialNeighbor } from "@/lib/graph/spatial-navigation";
 import type { RoadmapBundle } from "@/lib/schema/bundles";
 import type { Constellation } from "@/lib/schema/records";
+import { idSchema } from "@/lib/schema/records";
 import type { DexieRepository } from "@/lib/storage/dexie-repository";
 import { EdgePath } from "./edge-path";
 import { ExploreCard } from "./explore-card";
@@ -24,6 +27,7 @@ import { GraphControls, GraphLegend } from "./graph-chrome";
 import { Minimap } from "./minimap";
 import { GraphDefs, NodeGlyph } from "./node-glyph";
 import { NodeTarget } from "./node-target";
+import { SkillTip } from "./skill-controls";
 import { useCameraGestures } from "./use-camera-gestures";
 import { useExplore } from "./use-explore";
 import { useGraphCamera } from "./use-graph-camera";
@@ -82,6 +86,7 @@ export function GraphCanvas({
     n.state === "mastered" ||
     (n.state === "locked" && bundle.roadmap.settings.lockMode === "strict");
   function select(id: string | null) {
+    hold.cancel();
     setSelected(id);
     setTip(null);
     const url = new URL(location.href);
@@ -92,15 +97,34 @@ export function GraphCanvas({
     if (n) {
       pendingFocus.current = n.id;
       setFocusId(n.id);
-      controls.focus(n, undefined, -0.15);
+      controls.focus(
+        n,
+        undefined,
+        window.innerWidth < 768 ? 0 : -0.18,
+        window.innerWidth < 768 ? -0.38 : 0,
+      );
     }
   }
+  const syncSelection = useEffectEvent(() => {
+    const id = idSchema.safeParse(
+      new URL(location.href).searchParams.get("node"),
+    );
+    if (id.success && scene.byId.has(id.data)) select(id.data);
+    else setSelected(null);
+  });
   useEffect(() => {
-    const sync = () =>
-      setSelected(new URL(location.href).searchParams.get("node"));
-    sync();
+    const sync = () => syncSelection();
+    const observer = new ResizeObserver(() => {
+      if (!surface.current?.dataset.ready) return;
+      observer.disconnect();
+      sync();
+    });
+    if (surface.current) observer.observe(surface.current);
     window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("popstate", sync);
+    };
   }, []);
   useEffect(() => {
     setTip(null);
@@ -111,17 +135,16 @@ export function GraphCanvas({
     );
     return () => clearTimeout(timer);
   }, [hoverId, selected]);
-  const prereqIds =
-    shown?.state === "locked"
-      ? unmetPrereqs(
-          shown.id,
-          makeGraphContext(
-            bundle.edges,
-            bundle.progress,
-            bundle.roadmap.settings.lockMode,
-          ),
-        ).map((e) => e.from)
-      : [];
+  const prereqIds = shown
+    ? unmetPrereqs(
+        shown.id,
+        makeGraphContext(
+          bundle.edges,
+          bundle.progress,
+          bundle.roadmap.settings.lockMode,
+        ),
+      ).map((e) => e.from)
+    : [];
   const neighbors = new Set(
     scene.edges
       .filter((e) => e.from.id === hoverId || e.to.id === hoverId)
@@ -172,16 +195,19 @@ export function GraphCanvas({
     }
   }
 
+  const dismissPanel = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (event.key !== "Escape" || !selected || event.defaultPrevented) return;
+    const node = scene.byId.get(selected);
+    select(null);
+    if (node) focusNode(node);
+  });
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => dismissPanel(event);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   return (
     <section
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && selected) {
-          hold.cancel();
-          const n = scene.byId.get(selected);
-          select(null);
-          if (n) focusNode(n);
-        }
-      }}
       data-complete={banner === en.explore.done}
       className="graph-frame"
       aria-label={en.graph.canvasLabel(constellation.title)}
@@ -289,28 +315,31 @@ export function GraphCanvas({
           {en.graph.empty}
         </p>
       )}
-      {shown && skill && (
-        <ExploreCard
-          node={shown}
-          skill={skill}
-          selected={!!selected}
-          blocked={blocked(shown)}
-          hold={hold}
-          advance={advance}
-          close={() => {
-            select(null);
-            focusNode(shown);
-          }}
-          prerequisites={bundle.nodes.filter((n) => prereqIds.includes(n.id))}
-          select={(n) => {
-            if (scene.byId.has(n.id)) select(n.id);
-            else if (repository)
-              location.assign(
-                `/r/${bundle.roadmap.id}/${n.constellationId}?node=${n.id}`,
-              );
-          }}
-        />
-      )}
+      {shown && skill && !selected && <SkillTip node={shown} skill={skill} />}
+      <AnimatePresence>
+        {shown && skill && selected && (
+          <ExploreCard
+            node={shown}
+            skill={skill}
+            bundle={bundle}
+            blocked={blocked(shown)}
+            hold={hold}
+            advance={advance}
+            close={() => {
+              select(null);
+              focusNode(shown);
+            }}
+            unmet={prereqIds}
+            select={(n) => {
+              if (scene.byId.has(n.id)) select(n.id);
+              else if (repository)
+                location.assign(
+                  `/r/${bundle.roadmap.id}/${n.constellationId}?node=${n.id}`,
+                );
+            }}
+          />
+        )}
+      </AnimatePresence>
       <ExplorePlaque
         title={constellation.title}
         scene={scene}
