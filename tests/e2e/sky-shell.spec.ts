@@ -115,7 +115,9 @@ test("reads the local roadmap library and surfaces a newer format without overwr
 
   await writeRoadmap(1);
   await page.reload();
-  await expect(page.getByRole("listitem")).toHaveText("Signals and systems");
+  await expect(
+    page.getByRole("link", { name: "Signals and systems", exact: true }),
+  ).toBeVisible();
 
   await writeRoadmap(2);
   await page.reload();

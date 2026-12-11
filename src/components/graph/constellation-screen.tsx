@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
+import { ConstellationRail } from "@/components/navigation/constellation-rail";
 import { en } from "@/copy/en";
+import { galaxyLayout } from "@/lib/graph/galaxy";
 import type { RoadmapBundle } from "@/lib/schema/bundles";
 import type { Constellation } from "@/lib/schema/records";
 import { GraphCanvas } from "./graph-canvas";
@@ -19,19 +22,37 @@ export function ConstellationScreen({
     <main className="graph-page">
       <header className="graph-page-header">
         <div>
-          <p>{bundle.roadmap.title}</p>
+          {repository ? (
+            <Breadcrumbs
+              roadmap={bundle.roadmap}
+              constellation={constellation}
+            />
+          ) : (
+            <p>{bundle.roadmap.title}</p>
+          )}
           <h1>{constellation.title}</h1>
         </div>
-        <Link className="graph-link" href={backHref}>
-          {backHref === "/" ? en.graph.back : en.graph.constellations}
-        </Link>
+        {!repository && (
+          <Link className="graph-link" href={backHref}>
+            {en.graph.back}
+          </Link>
+        )}
       </header>
-      <GraphCanvas
-        key={constellation.id}
-        repository={repository}
-        bundle={bundle}
-        constellation={constellation}
-      />
+      <div className="galaxy-layout">
+        {repository && (
+          <ConstellationRail
+            base={backHref}
+            current={constellation.id}
+            clusters={galaxyLayout(bundle).clusters}
+          />
+        )}
+        <GraphCanvas
+          key={constellation.id}
+          repository={repository}
+          bundle={bundle}
+          constellation={constellation}
+        />
+      </div>
     </main>
   );
 }

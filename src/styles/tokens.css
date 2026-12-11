@@ -22,6 +22,7 @@
   --aurora-slow: 64s;
   --aurora-slower: 86s;
   --motion-fast: 160ms;
+  --motion-slow: 420ms;
   --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
   --star-locked: #5b6b85;
   --star-available: #bfe9ff;

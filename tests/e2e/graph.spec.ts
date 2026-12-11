@@ -105,7 +105,9 @@ test("opens the renderer from a roadmap in IndexedDB", async ({ page }) => {
   await installRoadmap(page, previewBundle);
   await page.reload();
   await page.getByRole("link", { name: "Signals and Systems" }).click();
-  await page.getByRole("link", { name: "Signal Foundations" }).click();
+  await page
+    .getByRole("link", { name: "Signal Foundations", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Signal Foundations" }),
   ).toBeVisible();
@@ -306,4 +308,100 @@ test("mobile sheet snaps through three sizes and walks skills", async ({
   }
   await page.getByRole("button", { name: "Next skill" }).click();
   await expect(page).not.toHaveURL(/node=sig000000003/);
+});
+
+test("uses the Galaxy map, command palette, and rail to navigate saved skills", async ({
+  page,
+}) => {
+  const bundle = structuredClone(previewBundle);
+  const group = bundle.constellations[0];
+  if (!group) throw new Error("Missing sample constellation");
+  const second = "signalsExtra";
+  bundle.constellations.push({ ...group, id: second, title: "Practice Lab" });
+  bundle.roadmap.constellationOrder.push(second);
+  const target = bundle.nodes.find((node) => node.id === "sig000000003");
+  if (!target) throw new Error("Missing sample node");
+  target.constellationId = second;
+  target.tags = ["systems"];
+  await installRoadmap(page, bundle);
+  await page.reload();
+  await page
+    .getByRole("link", { name: "Signals and Systems", exact: true })
+    .click();
+  const map = page.getByRole("region", { name: "Galaxy" });
+  await expect(map.locator(".graph-surface")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  await page.setViewportSize({ width: 360, height: 844 });
+  await expect(map).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const camera = map.locator(".graph-surface > g");
+  const before = await camera.getAttribute("transform");
+  await map.getByRole("button", { name: "Zoom in" }).click();
+  await expect(camera).not.toHaveAttribute("transform", before ?? "");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await map
+    .getByRole("link", { name: "Signal Foundations", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Signal Foundations", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Breadcrumb" }),
+  ).toContainText("Signals and Systems");
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Search roadmap library" });
+  await palette.getByRole("combobox").fill("#systems");
+  const skill = palette.getByRole("option", { name: /System Properties/ });
+  await expect(skill).toBeVisible();
+  await palette.getByRole("combobox").press("Enter");
+  await expect(page).toHaveURL(/signalsExtra\?node=sig000000003/);
+  const panel = page.getByRole("region", {
+    name: "System Properties",
+    exact: true,
+  });
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await page.keyboard.press("[");
+  await expect(
+    page.getByRole("heading", { name: "Signal Foundations", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /Practice Lab, level/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Practice Lab", exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await palette.getByRole("combobox").fill("system properties");
+  await expect(skill).toBeVisible();
+  await palette.getByRole("combobox").press("Enter");
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(map).toBeVisible();
+});
+
+test("creates a named blank roadmap locally and finds it after reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create roadmap" }).click();
+  const dialog = page.getByRole("dialog", { name: "Create roadmap" });
+  await dialog.getByLabel("Roadmap title").fill("Feedback Control");
+  await dialog.getByLabel("Subtitle (optional)").fill("Semester project");
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Feedback Control" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Observatory" }).click();
+  await expect(page.getByRole("heading", { name: "Sovngarde" })).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "Feedback Control", exact: true }),
+  ).toContainText("Semester project");
 });

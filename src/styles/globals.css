@@ -6,6 +6,7 @@
 @import "./graph.css";
 @import "./skill-panel.css";
 
+@import "./navigation.css";
 :root {
   color-scheme: dark;
 }

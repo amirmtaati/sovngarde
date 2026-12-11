@@ -1,0 +1,402 @@
+.observatory {
+  min-inline-size: 0;
+  align-self: start;
+  display: grid;
+  inline-size: min(100%, 88rem);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 5vw, 4rem);
+}
+.observatory > .graph-link {
+  justify-self: start;
+}
+.observatory-library {
+  margin-block: 1.8rem 1rem;
+}
+.observatory-library header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+.observatory-library h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+.roadmap-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  gap: 1rem;
+}
+.roadmap-card {
+  display: block;
+  background: var(--surface-glass);
+  min-block-size: 12.5rem;
+  overflow-wrap: anywhere;
+}
+.roadmap-card .map-art {
+  display: block;
+  inline-size: 100%;
+  block-size: 8rem;
+  padding: 0.8rem;
+  border-block-end: 1px solid var(--border-glass);
+  background: radial-gradient(
+    ellipse at center,
+    var(--accent-soft),
+    transparent 70%
+  );
+}
+.roadmap-card-body {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 0.7rem;
+  padding: 0.8rem 1rem 1rem;
+}
+.roadmap-card-body :is(h3, p, progress) {
+  grid-column: 1 / -1;
+}
+.roadmap-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+}
+.roadmap-card span {
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+.roadmap-card .roadmap-level {
+  color: var(--accent);
+}
+.roadmap-card progress,
+.galaxy-plaque progress {
+  inline-size: 100%;
+  block-size: 4px;
+  accent-color: var(--accent);
+}
+.roadmap-card:is(:hover, :active, :focus-visible) {
+  border-color: var(--accent);
+}
+.observatory-empty {
+  text-align: center;
+  padding: 1.5rem 1rem;
+}
+.observatory-empty svg {
+  display: block;
+  inline-size: 13rem;
+  block-size: 7rem;
+  margin-inline: auto;
+}
+.observatory-empty button {
+  margin-block-start: 1rem;
+}
+.roadmap-form {
+  display: grid;
+  gap: 0.75rem;
+  inline-size: 100%;
+}
+.roadmap-form label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--text-2);
+}
+.roadmap-form :is(input, select) {
+  min-block-size: 44px;
+  padding-inline: 0.65rem;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  color: var(--text-1);
+  background: var(--sky-1);
+}
+.roadmap-form > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  margin-block-start: 0.5rem;
+}
+.roadmap-form [role="alert"] {
+  color: var(--danger);
+}
+.sky-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.55rem;
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+.sky-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--accent);
+}
+.sky-crumbs a:hover {
+  text-decoration: underline;
+}
+.galaxy-layout {
+  min-inline-size: 0;
+  display: flex;
+  gap: 0.75rem;
+  min-block-size: 0;
+}
+.galaxy-layout > .graph-frame {
+  flex: 1;
+  min-inline-size: 0;
+}
+.constellation-rail {
+  display: flex;
+  flex-direction: column;
+  inline-size: 15rem;
+  overflow: hidden;
+  padding: 0.4rem;
+  flex: none;
+}
+.constellation-rail[data-collapsed="true"] {
+  inline-size: 3.75rem;
+}
+.constellation-rail nav {
+  min-inline-size: 0;
+  overflow: auto;
+}
+.constellation-rail :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 44px;
+  padding: 0.5rem;
+  text-align: start;
+  inline-size: 100%;
+  border-radius: var(--radius-sm);
+}
+.constellation-rail :is(button, a):hover {
+  background: var(--accent-soft);
+}
+.constellation-rail a[aria-current="page"] {
+  box-shadow: inset 3px 0 var(--accent);
+  background: var(--accent-soft);
+}
+.constellation-rail svg {
+  inline-size: 24px;
+  flex: none;
+  fill: none;
+  stroke: var(--line-dim);
+  stroke-width: 2;
+  rotate: -90deg;
+}
+.constellation-rail svg circle:last-child {
+  stroke: var(--accent);
+}
+.constellation-rail[data-collapsed="true"] :is(button span:last-child, a span) {
+  display: none;
+}
+.map-art line {
+  stroke: var(--graph-dim-edge);
+  stroke-opacity: 0.66;
+  stroke-width: 1;
+}
+.map-art line[data-kind="recommends"],
+.map-empty {
+  stroke-dasharray: 3 5;
+}
+.map-empty {
+  fill: none;
+  stroke: var(--line-dim);
+}
+.map-art [data-state="locked"] {
+  fill: var(--star-locked);
+}
+.map-art [data-state="available"] {
+  fill: var(--star-available);
+}
+.map-art [data-state="in_progress"] {
+  fill: var(--star-progress);
+}
+.map-art [data-state="mastered"] {
+  fill: var(--star-mastered);
+}
+.galaxy-cluster {
+  cursor: pointer;
+}
+.galaxy-cluster[data-leaving="true"] {
+  opacity: 0;
+}
+.cluster-target {
+  fill: var(--surface-glass);
+  stroke: var(--border-glass);
+}
+.galaxy-cluster:is(:hover, :focus-visible) .cluster-target {
+  stroke: var(--accent);
+}
+.galaxy-cluster:focus-visible {
+  outline: none;
+}
+.cluster-art {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.galaxy-cluster:is(:hover, :focus-visible) .cluster-art {
+  scale: 1.06;
+}
+.cluster-title {
+  fill: var(--text-1);
+  font: 15px var(--font-display);
+}
+.cluster-meta {
+  fill: var(--text-2);
+  font-size: 11px;
+}
+.galaxy-plaque {
+  position: absolute;
+  inset-block-end: 0.85rem;
+  inset-inline-end: 0.85rem;
+  inline-size: min(19rem, 60%);
+  min-block-size: 3rem;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.8rem;
+}
+.galaxy-plaque a:any-link {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--accent);
+}
+.palette-trigger {
+  gap: 0.45rem;
+}
+.palette-trigger kbd {
+  font-family: var(--font-mono);
+  color: var(--text-2);
+}
+.palette {
+  inline-size: min(40rem, calc(100% - 1.5rem));
+  padding: 1rem;
+}
+.palette input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 0.7rem 3rem;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  background: var(--sky-1);
+  color: var(--text-1);
+}
+.palette :is(input, button):focus-visible,
+.constellation-rail :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.palette [cmdk-list] {
+  max-block-size: min(50dvh, 25rem);
+  overflow: auto;
+  margin-block-start: 0.4rem;
+}
+.palette [cmdk-group-heading],
+.palette-hint,
+.palette-help {
+  font-size: 0.78rem;
+  color: var(--text-2);
+  margin-block: 0.45rem;
+}
+.palette [cmdk-item] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  min-block-size: 44px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+.palette [cmdk-item][aria-selected="true"] {
+  background: var(--accent-soft);
+}
+.palette [cmdk-item] small {
+  display: block;
+  color: var(--text-2);
+}
+.palette [cmdk-empty] {
+  padding: 0.6rem;
+}
+.palette-mark {
+  color: var(--accent);
+}
+.palette-close {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-sm);
+  font-size: 1.4rem;
+}
+.palette-close:hover {
+  background: var(--accent-soft);
+}
+@media (width < 1280px) and (width >= 1024px) {
+  .constellation-rail {
+    inline-size: 11rem;
+  }
+}
+@media (width < 1024px) {
+  .galaxy-layout {
+    flex-direction: column;
+  }
+  .constellation-rail,
+  .constellation-rail[data-collapsed="true"] {
+    inline-size: auto;
+    flex-direction: row;
+  }
+  .constellation-rail nav {
+    display: flex;
+    overflow: auto;
+  }
+  .constellation-rail :is(button, a) {
+    inline-size: auto;
+    flex: none;
+  }
+  .constellation-rail[data-collapsed="true"] nav,
+  .constellation-rail button span:last-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roadmap-card,
+  .cluster-art,
+  .galaxy-cluster {
+    transition:
+      transform var(--motion-fast) var(--ease-ui),
+      opacity var(--motion-fast),
+      scale var(--motion-fast);
+  }
+  .roadmap-card:hover {
+    transform: translateY(-4px);
+  }
+  .galaxy-map {
+    animation: galaxy-arrive var(--motion-slow) var(--ease-ui) both;
+  }
+  @keyframes galaxy-arrive {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+@media (width < 420px) {
+  .palette-trigger {
+    gap: 0.25rem;
+    padding-inline: 0.55rem;
+  }
+  .palette-trigger kbd {
+    display: none;
+  }
+}
+@media (width < 560px) {
+  .galaxy-plaque {
+    inset-block-end: 4.4rem;
+    inline-size: min(19rem, calc(100% - 1.7rem));
+  }
+}

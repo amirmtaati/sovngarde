@@ -4,7 +4,7 @@ import { en } from "@/copy/en";
 
 export default function Home() {
   return (
-    <main className="sky-intro mx-auto flex w-full max-w-3xl flex-col items-center px-6 text-center">
+    <main className="sky-intro observatory">
       <h1>{en.name}</h1>
       <p>{en.tagline}</p>
       <RoadmapLibrary />

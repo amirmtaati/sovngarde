@@ -2,6 +2,7 @@
 
 import { MotionConfig } from "motion/react";
 import { type ReactNode, useId, useRef, useState } from "react";
+import { CommandPalette } from "@/components/navigation/command-palette";
 import { en } from "@/copy/en";
 import { SkyAtmosphere } from "./sky-atmosphere";
 import { SkyCameraOffset } from "./sky-camera-offset";
@@ -38,6 +39,16 @@ export function SkyShell({ children }: { children: ReactNode }) {
                 </option>
               ))}
             </select>
+            <CommandPalette
+              switchTheme={() => {
+                const themes = Object.keys(en.themes).filter(isTheme);
+                setTheme(
+                  (current) =>
+                    themes[(themes.indexOf(current) + 1) % themes.length] ??
+                    "frost",
+                );
+              }}
+            />
           </header>
           {children}
         </div>

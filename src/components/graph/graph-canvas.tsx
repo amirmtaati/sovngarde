@@ -121,9 +121,11 @@ export function GraphCanvas({
     });
     if (surface.current) observer.observe(surface.current);
     window.addEventListener("popstate", sync);
+    window.addEventListener("sovngarde:node", sync);
     return () => {
       observer.disconnect();
       window.removeEventListener("popstate", sync);
+      window.removeEventListener("sovngarde:node", sync);
     };
   }, []);
   useEffect(() => {
@@ -196,7 +198,14 @@ export function GraphCanvas({
   }
 
   const dismissPanel = useEffectEvent((event: globalThis.KeyboardEvent) => {
-    if (event.key !== "Escape" || !selected || event.defaultPrevented) return;
+    if (
+      event.key !== "Escape" ||
+      !selected ||
+      event.defaultPrevented ||
+      document.querySelector("[role=dialog]")
+    )
+      return;
+    event.preventDefault();
     const node = scene.byId.get(selected);
     select(null);
     if (node) focusNode(node);

@@ -1,4 +1,45 @@
 export const en = {
+  navigation: {
+    breadcrumb: "Breadcrumb",
+    galaxy: "Galaxy",
+    expandRail: "Expand constellation rail",
+    collapseRail: "Collapse constellation rail",
+    map: "Constellation map",
+    searchButton: "Search",
+    tags: "Tags",
+    search: "Search roadmap library",
+    searchHint:
+      "Search roadmaps, constellations, or skills. Use # for tags and > for actions.",
+    placeholder: "Search the sky…",
+    close: "Close search",
+    go: "Go to",
+    actions: "Actions",
+    shortcuts: "Keyboard shortcuts",
+    shortcutsText:
+      "Ctrl or ⌘ K opens search. G opens the current galaxy. O opens the Observatory. [ and ] move between constellations. 0 fits the graph. Escape closes the current panel.",
+    noResults: "No matches found.",
+    fit: "Fit view",
+    switchTheme: "Switch theme",
+    newRoadmap: "Create roadmap",
+    lockMode: "Prerequisites",
+    modes: {
+      strict: "Strict · Require prerequisites",
+      soft: "Soft · Allow overrides",
+      free: "Free · Any skill",
+    },
+    newTitle: "Roadmap title",
+    newSubtitle: "Subtitle (optional)",
+    create: "Create",
+    closeCreate: "Cancel",
+    createError:
+      "Enter a title and try again. Your roadmap could not be saved.",
+    fromBlank: "Start from the Blank template",
+    cardMeta: (groups: number, nodes: number) =>
+      `${groups} constellations · ${nodes} skills`,
+    clusterLabel: (title: string, level: number) => `${title}, level ${level}`,
+    clusterStats: (done: number, total: number, hours: number) =>
+      `${done} of ${total} mastered${hours ? ` · ~${hours} h left` : ""}`,
+  },
   panel: {
     status: {
       not_started: "Not started",

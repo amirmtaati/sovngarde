@@ -3,6 +3,7 @@
 import { liveQuery } from "dexie";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { GalaxyScreen } from "@/components/navigation/galaxy-screen";
 import { en } from "@/copy/en";
 import type { RoadmapBundle } from "@/lib/schema/bundles";
 import { UpdateRequiredError } from "@/lib/schema/migrations";
@@ -77,27 +78,7 @@ export function SavedRoadmap({
     );
   }
 
-  return (
-    <main className="glass-panel graph-index">
-      <Link href="/" className="graph-link">
-        {en.graph.back}
-      </Link>
-      <h1>{bundle.roadmap.title}</h1>
-      {bundle.roadmap.constellationOrder.length > 0 ? (
-        <ul aria-label={en.graph.constellations}>
-          {bundle.roadmap.constellationOrder.map((id) => (
-            <li key={id}>
-              <Link href={`${backHref}/${id}`} className="graph-link">
-                {groups.get(id)?.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p role="status">{en.graph.emptyRoadmap}</p>
-      )}
-    </main>
-  );
+  return <GalaxyScreen bundle={bundle} />;
 }
 
 function GraphNotice({

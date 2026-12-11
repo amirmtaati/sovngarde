@@ -1,0 +1,86 @@
+import type { RoadmapBundle } from "../schema/bundles";
+import {
+  constellationProgress,
+  effectiveState,
+  makeGraphContext,
+  nodeCompletion,
+} from "./progress";
+
+const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+const clusterSpacing = 290;
+const padding = 155;
+
+export function galaxyLayout(bundle: RoadmapBundle) {
+  const { roadmap, constellations, nodes, edges, progress } = bundle;
+  const context = makeGraphContext(edges, progress, roadmap.settings.lockMode);
+  const groups = new Map(constellations.map((group) => [group.id, group]));
+  const skills = Map.groupBy(nodes, (node) => node.constellationId);
+  const groupByNode = new Map(
+    nodes.map((node) => [node.id, node.constellationId]),
+  );
+  const links = Map.groupBy(edges, (edge) => groupByNode.get(edge.from));
+  const clusters = roadmap.constellationOrder.flatMap((id, index) => {
+    const group = groups.get(id);
+    if (!group) return [];
+    const radius = clusterSpacing * Math.sqrt(index);
+    const point = roadmap.galaxyLayout[id] ?? {
+      x: radius * Math.cos(index * goldenAngle),
+      y: radius * Math.sin(index * goldenAngle),
+    };
+    const local = skills.get(id) ?? [];
+    const stars = local.map((node) => ({
+      ...node,
+      state: effectiveState(node, context),
+    }));
+    const byId = new Map(stars.map((star) => [star.id, star]));
+    return [
+      {
+        ...point,
+        group,
+        stars,
+        edges: (links.get(id) ?? []).flatMap((edge) => {
+          const from = byId.get(edge.from);
+          const to = byId.get(edge.to);
+          return from && to ? [{ from, to, id: edge.id, kind: edge.kind }] : [];
+        }),
+        level: constellationProgress(local, context.progress).level,
+        mastered: stars.filter((star) => star.state === "mastered").length,
+        hours: local.reduce(
+          (hours, node) =>
+            hours +
+            (node.estimateHours ?? 0) *
+              (1 - nodeCompletion(node, context.progress.get(node.id))),
+          0,
+        ),
+      },
+    ];
+  });
+  const min = clusters.reduce(
+    (bound, cluster) => ({
+      x: Math.min(bound.x, cluster.x),
+      y: Math.min(bound.y, cluster.y),
+    }),
+    { x: 0, y: 0 },
+  );
+  const max = clusters.reduce(
+    (bound, cluster) => ({
+      x: Math.max(bound.x, cluster.x),
+      y: Math.max(bound.y, cluster.y),
+    }),
+    { x: 0, y: 0 },
+  );
+  const bounds = {
+    w: max.x - min.x + padding * 2,
+    h: max.y - min.y + padding * 2,
+  };
+  return {
+    bounds,
+    clusters: clusters.map((cluster) => ({
+      ...cluster,
+      x: cluster.x - min.x + padding,
+      y: cluster.y - min.y + padding,
+    })),
+  };
+}
+
+export type GalaxyCluster = ReturnType<typeof galaxyLayout>["clusters"][number];

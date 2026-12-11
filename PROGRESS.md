@@ -85,3 +85,11 @@ Frozen install, typecheck, lint, 16 Vitest tests, content validation, link check
 - Added react-markdown for formatted overviews and note previews, and rehype-sanitize to filter untrusted markup. External links use HTTP(S) only. Remote images are suppressed.
 - The System Properties sample includes a checklist with MIT OpenCourseWare and SciPy references.
 - Verified typecheck, lint, production build, template validation, 23 unit tests, and 24 browser tests in Chromium and WebKit. Inspected layouts at 360, 768, 1280 and 1920 px. Both sample reference URLs returned HTTP 200.
+
+## M6 Navigation increment
+
+- The Observatory shows miniature skill maps and roadmap progress. The creation dialog saves a named roadmap from Blank with the selected theme and prerequisite mode.
+- The Galaxy uses an interactive SVG camera, golden-angle placement for default cluster positions, and saved positions when available. Cluster art reflects real skills and progress. Opening a cluster zooms into it when motion is enabled.
+- Roadmap views include breadcrumbs, a collapsible constellation rail, and keyboard navigation. The command palette uses cmdk for keyboard-driven fuzzy search and selection, with tag and action filters. Skill results open the existing node panel using a deep link.
+- M6 work still includes the template gallery, roadmap card menus, and the full Observatory and constellation-to-constellation camera choreography. Editor actions belong to their corresponding features.
+- Verified 24 unit tests and 28 Chromium and WebKit checks, plus type checking, lint, template validation, and a production build. Reviewed the navigation at 360, 768, 1280, and 1920 px.

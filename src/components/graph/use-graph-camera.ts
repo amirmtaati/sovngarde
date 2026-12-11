@@ -2,7 +2,13 @@
 
 import { animate } from "motion";
 import { useMotionValue } from "motion/react";
-import { type RefObject, useCallback, useEffect, useRef } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+} from "react";
 import {
   type Camera,
   centerCamera,
@@ -93,6 +99,13 @@ export function useGraphCamera(
   function fit() {
     flyTo(fitted.current);
   }
+
+  const fitFromPalette = useEffectEvent(() => flyTo(fitted.current));
+  useEffect(() => {
+    const onFit = () => fitFromPalette();
+    window.addEventListener("sovngarde:fit", onFit);
+    return () => window.removeEventListener("sovngarde:fit", onFit);
+  }, []);
 
   function focus(
     point: Point,
