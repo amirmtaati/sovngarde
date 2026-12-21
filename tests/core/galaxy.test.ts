@@ -29,3 +29,29 @@ test("keeps constellation order and authored spacing while omitting cross-cluste
   expect((other?.y ?? 0) - (first?.y ?? 0)).toBe(150);
   expect(bounds.w).toBeGreaterThan(other?.x ?? Infinity);
 });
+
+test("lays out populated and empty constellations without Map.groupBy", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Map, "groupBy");
+  Object.defineProperty(Map, "groupBy", {
+    configurable: true,
+    writable: true,
+    value: undefined,
+  });
+  let layout: ReturnType<typeof galaxyLayout>;
+  try {
+    const bundle = structuredClone(previewBundle);
+    const original = bundle.constellations[0];
+    if (!original) throw new Error("Missing sample constellation");
+    const emptyId = "emptyGroup01";
+    bundle.constellations.push({ ...original, id: emptyId });
+    bundle.roadmap.constellationOrder.push(emptyId);
+    layout = galaxyLayout(bundle);
+  } finally {
+    if (descriptor) Object.defineProperty(Map, "groupBy", descriptor);
+    else Reflect.deleteProperty(Map, "groupBy");
+  }
+  expect(layout.clusters[0]?.stars).toHaveLength(previewBundle.nodes.length);
+  expect(layout.clusters[0]?.edges).toHaveLength(previewBundle.edges.length);
+  expect(layout.clusters[1]?.stars).toEqual([]);
+  expect(layout.clusters[1]?.edges).toEqual([]);
+});
