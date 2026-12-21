@@ -400,3 +400,34 @@
     inline-size: min(19rem, calc(100% - 1.7rem));
   }
 }
+
+.roadmap-card-item {
+  position: relative;
+}
+.roadmap-card-actions {
+  position: absolute;
+  inset-block-start: 0.55rem;
+  inset-inline-end: 0.55rem;
+  min-inline-size: 44px;
+}
+.roadmap-action-list {
+  display: grid;
+  gap: 0.5rem;
+  inline-size: 100%;
+}
+.observatory-empty > .graph-link {
+  display: block;
+  margin-block-start: 0.75rem;
+}
+.template-preview {
+  padding: 1.25rem;
+  max-inline-size: 44rem;
+}
+.template-preview .map-art {
+  inline-size: 100%;
+  block-size: 15rem;
+}
+.template-preview ul {
+  display: grid;
+  gap: 0.5rem;
+}

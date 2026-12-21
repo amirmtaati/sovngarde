@@ -184,3 +184,58 @@ it("removes persisted progress from the active session when a skill is deleted",
   expect((await repository.loadRoadmap(id(1)))?.nodes).toHaveLength(3);
   expect((await repository.loadRoadmap(id(1)))?.progress).toEqual([]);
 });
+
+it("renames, duplicates and deletes roadmaps without mixing progress or overwriting stale revisions", async () => {
+  const sample = sampleStructure();
+  await repository.saveStructure(sample);
+  await repository.saveProgress([
+    {
+      ...progressFor(11, "in_progress"),
+      rank: 1,
+      partsDone: [id(20)],
+      note: "Private",
+    },
+  ]);
+  await repository.renameRoadmap(id(1), "Renamed", date);
+  const renamed = await repository.loadRoadmap(id(1));
+  expect(renamed?.roadmap.title).toBe("Renamed");
+  expect(renamed?.progress[0]?.note).toBe("Private");
+  await expect(
+    repository.renameRoadmap(id(1), "Stale", date),
+  ).rejects.toBeInstanceOf(StructureConflictError);
+  await expect(repository.deleteRoadmap(id(1), date)).rejects.toBeInstanceOf(
+    StructureConflictError,
+  );
+
+  const copyId = await repository.duplicateRoadmap(id(1), "Fresh Copy");
+  const duplicate = await repository.loadRoadmap(copyId);
+  expect(duplicate?.roadmap.title).toBe("Fresh Copy");
+  expect(duplicate?.progress).toEqual([]);
+  expect(duplicate?.nodes.map(({ title }) => title).sort()).toEqual(
+    sample.nodes.map(({ title }) => title).sort(),
+  );
+  expect(
+    duplicate?.nodes.every(
+      (node) => !sample.nodes.some((source) => source.id === node.id),
+    ),
+  ).toBe(true);
+  expect(
+    duplicate?.constellations.every((group) => group.roadmapId === copyId),
+  ).toBe(true);
+  expect(
+    duplicate?.edges.every(
+      (edge) =>
+        edge.roadmapId === copyId &&
+        duplicate.nodes.some((node) => node.id === edge.from) &&
+        duplicate.nodes.some((node) => node.id === edge.to),
+    ),
+  ).toBe(true);
+  expect(
+    duplicate?.nodes.find(({ title }) => title === "Alpha")?.parts[0]?.id,
+  ).not.toBe(id(20));
+  expect(await repository.loadRoadmap(id(1))).toEqual(renamed);
+  await repository.deleteRoadmap(copyId, duplicate?.roadmap.updatedAt);
+  expect(await repository.loadRoadmap(copyId)).toBeNull();
+  expect(await db.meta.get(`trash:${copyId}`)).toMatchObject({ kind: "trash" });
+  expect(await repository.loadRoadmap(id(1))).toEqual(renamed);
+});

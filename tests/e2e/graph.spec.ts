@@ -76,7 +76,22 @@ test("pans and zooms the SVG scene and moves its viewport through the minimap", 
   await expect(surface).toHaveAttribute("data-zoom", "distant");
   await expect(page.getByText("Sampling", { exact: true })).toBeHidden();
   await page.getByRole("button", { name: "Fit" }).click();
-  await expect(layer).toHaveAttribute("transform", initial ?? "");
+  // SVG transform serialization can differ by floating-point roundoff.
+  const values = (transform: string | null) =>
+    (transform?.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi) ?? []).map(Number);
+  const expected = values(initial);
+  expect(expected).toHaveLength(3);
+  await expect
+    .poll(async () => {
+      const actual = values(await layer.getAttribute("transform"));
+      if (actual.length !== expected.length) return Infinity;
+      return Math.max(
+        ...actual.map((value, index) =>
+          Math.abs(value - (expected[index] ?? Infinity)),
+        ),
+      );
+    })
+    .toBeLessThan(1e-6);
 });
 
 test("supports keyboard navigation with hit targets at least 44 pixels wide", async ({

@@ -93,3 +93,12 @@ Frozen install, typecheck, lint, 16 Vitest tests, content validation, link check
 - Roadmap views include breadcrumbs, a collapsible constellation rail, and keyboard navigation. The command palette uses cmdk for keyboard-driven fuzzy search and selection, with tag and action filters. Skill results open the existing node panel using a deep link.
 - M6 work still includes the template gallery, roadmap card menus, and the full Observatory and constellation-to-constellation camera choreography. Editor actions belong to their corresponding features.
 - Verified 24 unit tests and 28 Chromium and WebKit checks, plus type checking, lint, template validation, and a production build. Reviewed the navigation at 360, 768, 1280, and 1920 px.
+
+## M6 Observatory management and template discovery
+
+- The Observatory now shows a built-in template strip and opens a static template gallery and preview route. Templates are copied into the local library with fresh IDs and origin metadata; the create dialog can select any registered template.
+- Each saved roadmap has a keyboard-accessible management dialog with rename, duplicate and confirmed delete. Rename and delete use the revision captured when opening the dialog to reject intervening structural edits. Delete uses the existing transactional snapshot and tombstone path.
+- Decision: duplication copies structure only, including the template origin, with fresh IDs for roadmap, constellations, skills, edges, parts and resources. Personal progress and notes are not copied. The preview is a read-only miniature of the actual graph, not a full interactive constellation screen.
+- No new project dependencies. The gallery currently contains Blank only; the ML and Getting Started content, export/share actions and full route-driven camera choreography remain outstanding. M6 remains unchecked; M7 has not been started.
+- Verification: frozen install, typecheck, lint, 25 Vitest tests, template validation, link check (Blank has no references), production build, and all 15 Chromium browser tests passed. Reviewed the Observatory and template preview at 360, 768, 1280 and 1920 px with no horizontal overflow. The existing Fit test now compares numeric transform components within 1e-6 rather than requiring identical floating-point strings.
+- Browser limitation: the official Playwright browser download returned HTTP 403 in this environment. Chromium tests used a temporary Chromium 158 executable outside the repository; WebKit was not available for local verification. CI still runs the full Chromium and WebKit matrix.

@@ -2,6 +2,7 @@ import { nanoid } from "nanoid";
 import blank from "../../../content/templates/blank.json";
 import {
   type RoadmapTemplate,
+  type StructureBundle,
   structureBundleSchema,
   templateBundleSchema,
 } from "../schema/bundles";
@@ -22,7 +23,25 @@ export function loadTemplate(id: string) {
 
 export function copyTemplate(input: RoadmapTemplate, now = new Date()) {
   const template = parseVersioned(templateBundleSchema, input);
-  const { roadmap, constellations, nodes, edges } = template.structure;
+  return cloneStructure(
+    {
+      ...template.structure,
+      roadmap: {
+        ...template.structure.roadmap,
+        origin: {
+          templateId: template.templateId,
+          templateVersion: template.templateVersion,
+        },
+      },
+    },
+    now,
+  );
+}
+
+// Duplicate structure without copying private learner progress or notes.
+export function cloneStructure(input: StructureBundle, now = new Date()) {
+  const { roadmap, constellations, nodes, edges } =
+    structureBundleSchema.parse(input);
   const roadmapId = nanoid(12);
   const groups = new Map(constellations.map(({ id }) => [id, nanoid(12)]));
   const skills = new Map(nodes.map(({ id }) => [id, nanoid(12)]));
@@ -48,10 +67,6 @@ export function copyTemplate(input: RoadmapTemplate, now = new Date()) {
           point,
         ]),
       ),
-      origin: {
-        templateId: template.templateId,
-        templateVersion: template.templateVersion,
-      },
       createdAt: date,
       updatedAt: date,
     },

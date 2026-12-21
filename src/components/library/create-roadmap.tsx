@@ -7,7 +7,11 @@ import { GlassDialog, GlassDialogClose } from "@/components/ui/glass-dialog";
 import { en } from "@/copy/en";
 import { lockModeSchema, themeSchema } from "@/lib/schema/records";
 import type { DexieRepository } from "@/lib/storage/dexie-repository";
-import { copyTemplate, loadTemplate } from "@/lib/templates/templates";
+import {
+  copyTemplate,
+  listTemplateIds,
+  loadTemplate,
+} from "@/lib/templates/templates";
 
 const copy = en.navigation;
 
@@ -22,9 +26,9 @@ export function CreateRoadmap({ repository }: { repository: DexieRepository }) {
     setFailed(false);
     setSaving(true);
     try {
-      const blank = loadTemplate("blank");
-      if (!blank) throw new Error("Missing blank template");
-      const bundle = copyTemplate(blank);
+      const template = loadTemplate(String(fields.get("template") ?? "blank"));
+      if (!template) throw new Error("Missing template");
+      const bundle = copyTemplate(template);
       bundle.roadmap.title = String(fields.get("title") ?? "").trim();
       bundle.roadmap.subtitle =
         String(fields.get("subtitle") ?? "").trim() || undefined;
@@ -42,10 +46,20 @@ export function CreateRoadmap({ repository }: { repository: DexieRepository }) {
   return (
     <GlassDialog
       title={copy.newRoadmap}
-      description={copy.fromBlank}
+      description={copy.startTemplate}
       trigger={<GlassButton>{copy.newRoadmap}</GlassButton>}
     >
       <form className="roadmap-form" onSubmit={create}>
+        <label>
+          {copy.templates}
+          <select name="template" defaultValue="blank">
+            {listTemplateIds().map((id) => (
+              <option key={id} value={id}>
+                {loadTemplate(id)?.structure.roadmap.title}
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           {copy.newTitle}
           <input name="title" required maxLength={80} />
