@@ -25,10 +25,12 @@ export function useGraphCamera(
   world: Extent,
   points: readonly Point[],
   surface: RefObject<SVGSVGElement | null>,
+  arrival?: (fitted: Camera, viewport: Extent) => Camera,
 ) {
   const camera = useMotionValue<Camera>({ x: 0, y: 0, k: 1 });
   const viewport = useRef<Extent>({ w: 0, h: 0 });
   const fitted = useRef(camera.get());
+  const initialArrival = useRef(arrival);
   const { reduced } = useMotionPrefs();
   const active = useRef<ReturnType<typeof animate> | null>(null);
   const fade = useRef<Animation | null>(null);
@@ -63,6 +65,7 @@ export function useGraphCamera(
       }
       active.current = animate(0, 1, {
         ...spring.camera,
+        onComplete: () => move(destination),
         onUpdate: (step) =>
           move({
             x: origin.x + (destination.x - origin.x) * step,
@@ -83,6 +86,12 @@ export function useGraphCamera(
       viewport.current = size;
       fitted.current = fitCamera(size, points, world);
       stop();
+      if (!initialized && initialArrival.current && !reduced) {
+        move(initialArrival.current(fitted.current, size));
+        initialArrival.current = undefined;
+        flyTo(fitted.current);
+        return;
+      }
       move(
         initialized
           ? {
@@ -93,7 +102,7 @@ export function useGraphCamera(
           : fitted.current,
       );
     },
-    [camera, move, points, stop, world],
+    [camera, flyTo, move, points, reduced, stop, world],
   );
 
   function fit() {

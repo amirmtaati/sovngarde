@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { GraphControls } from "@/components/graph/graph-chrome";
 import { useCameraGestures } from "@/components/graph/use-camera-gestures";
 import { useGraphCamera } from "@/components/graph/use-graph-camera";
@@ -10,23 +8,22 @@ import { useSceneProjection } from "@/components/graph/use-scene-projection";
 import { en } from "@/copy/en";
 import { centerCamera } from "@/lib/graph/camera-geometry";
 import { tierIndex } from "@/lib/graph/explore";
-import { type GalaxyCluster, galaxyLayout } from "@/lib/graph/galaxy";
+import { galaxyLayout } from "@/lib/graph/galaxy";
 import {
   makeGraphContext,
   nextUp,
   roadmapProgress,
 } from "@/lib/graph/progress";
-import { duration } from "@/lib/motion/tokens";
 import type { RoadmapBundle } from "@/lib/schema/bundles";
 import { Breadcrumbs } from "./breadcrumbs";
 import { ConstellationRail } from "./constellation-rail";
 import { ClusterArt, ClusterCounts } from "./sky-map";
+import { SkyLink, useSkyExit, useSkyNavigation } from "./sky-navigation";
 
 export function GalaxyScreen({ bundle }: { bundle: RoadmapBundle }) {
-  const router = useRouter();
+  const { navigate, cancel, flight } = useSkyNavigation();
   const surface = useRef<SVGSVGElement>(null);
   const world = useRef<SVGGElement>(null);
-  const navigationTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [leaving, setLeaving] = useState<string>();
   const { bounds, clusters } = useMemo(() => galaxyLayout(bundle), [bundle]);
   const fitPoints = useMemo(
@@ -36,35 +33,55 @@ export function GalaxyScreen({ bundle }: { bundle: RoadmapBundle }) {
     ],
     [bounds],
   );
-  const controls = useGraphCamera(bounds, fitPoints, surface);
+  const base = `/r/${bundle.roadmap.id}`;
+  const arrivingFrom =
+    flight.current?.to === base
+      ? clusters.find(
+          ({ group }) => flight.current?.from === `${base}/${group.id}`,
+        )
+      : undefined;
+  const controls = useGraphCamera(
+    bounds,
+    fitPoints,
+    surface,
+    arrivingFrom
+      ? (_, viewport) => centerCamera(arrivingFrom, 2.4, viewport)
+      : undefined,
+  );
   useCameraGestures(surface, controls);
   useSceneProjection(surface, world, controls, false);
-  useEffect(() => () => clearTimeout(navigationTimer.current), []);
 
   const { roadmap, nodes, edges, progress } = bundle;
-  const base = `/r/${roadmap.id}`;
   const context = makeGraphContext(edges, progress, roadmap.settings.lockMode);
   const { level } = roadmapProgress(nodes, context.progress);
   const next = nextUp(nodes, edges, context);
 
-  function enter(cluster: GalaxyCluster) {
-    const href = `${base}/${cluster.group.id}`;
-    if (controls.reduced) {
-      router.push(href);
-      return;
-    }
-    clearTimeout(navigationTimer.current);
-    const scale = Math.min(
-      controls.viewport.current.w / 225,
-      controls.viewport.current.h / 170,
+  useSkyExit((href) => {
+    const target = new URL(href, location.origin).pathname;
+    const cluster = clusters.find(
+      ({ group }) => target === `${base}/${group.id}`,
     );
-    controls.flyTo(centerCamera(cluster, scale, controls.viewport.current));
-    setLeaving(cluster.group.id);
-    navigationTimer.current = setTimeout(() => {
+    const viewport = controls.viewport.current;
+    if (!viewport.w || !viewport.h) return;
+    if (cluster) {
+      const scale = Math.min(viewport.w / 225, viewport.h / 170);
+      controls.flyTo(centerCamera(cluster, scale, viewport));
+      setLeaving(cluster.group.id);
+    } else {
+      const fit = controls.fitted.current;
+      controls.flyTo(
+        centerCamera(
+          { x: bounds.w / 2, y: bounds.h / 2 },
+          fit.k * 0.65,
+          viewport,
+        ),
+      );
+    }
+    return () => {
+      controls.stop();
       setLeaving(undefined);
-      router.push(href);
-    }, duration.slow * 1000);
-  }
+    };
+  });
 
   return (
     <main className="graph-page galaxy-page">
@@ -84,9 +101,7 @@ export function GalaxyScreen({ bundle }: { bundle: RoadmapBundle }) {
             ref={surface}
             onPointerDownCapture={() => {
               if (!leaving) return;
-              clearTimeout(navigationTimer.current);
-              controls.stop();
-              setLeaving(undefined);
+              cancel();
             }}
             className="graph-surface"
             aria-label={en.navigation.map}
@@ -121,7 +136,7 @@ export function GalaxyScreen({ bundle }: { bundle: RoadmapBundle }) {
                       )
                         return;
                       event.preventDefault();
-                      enter(cluster);
+                      navigate(href);
                     }}
                   >
                     <title>
@@ -178,9 +193,9 @@ export function GalaxyScreen({ bundle }: { bundle: RoadmapBundle }) {
             </span>
             <progress aria-label={roadmap.title} value={level} max={100} />
             {next && (
-              <Link href={`${base}/${next.constellationId}?node=${next.id}`}>
+              <SkyLink href={`${base}/${next.constellationId}?node=${next.id}`}>
                 {en.explore.next} · {next.title}
-              </Link>
+              </SkyLink>
             )}
           </div>
         </section>

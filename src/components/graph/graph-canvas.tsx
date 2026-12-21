@@ -11,8 +11,16 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  useSkyExit,
+  useSkyNavigation,
+} from "@/components/navigation/sky-navigation";
 import { en } from "@/copy/en";
-import { intersects } from "@/lib/graph/camera-geometry";
+import {
+  centerCamera,
+  intersects,
+  worldPoint,
+} from "@/lib/graph/camera-geometry";
 import { makeGraphContext, unmetPrereqs } from "@/lib/graph/progress";
 import { buildScene, guideStars, type SceneNode } from "@/lib/graph/scene";
 import { spatialNeighbor } from "@/lib/graph/spatial-navigation";
@@ -50,6 +58,7 @@ export function GraphCanvas({
   repository?: DexieRepository;
   constellation: Constellation;
 }) {
+  const { navigate, flight, cancel } = useSkyNavigation();
   const { bundle, edit, banner, message, advance, undo } = useExplore(
     source,
     repository,
@@ -70,7 +79,34 @@ export function GraphCanvas({
     () => guideStars(constellation.id, bounds.w, bounds.h),
     [constellation.id, bounds.w, bounds.h],
   );
-  const controls = useGraphCamera(bounds, scene.nodes, surface);
+  const route = `/r/${bundle.roadmap.id}/${constellation.id}`;
+  const arriving = flight.current?.to === route;
+  const controls = useGraphCamera(
+    bounds,
+    scene.nodes,
+    surface,
+    arriving
+      ? (fit, viewport) =>
+          centerCamera(
+            worldPoint(fit, { x: viewport.w / 2, y: viewport.h / 2 }),
+            fit.k * 0.6,
+            viewport,
+          )
+      : undefined,
+  );
+  useSkyExit(() => {
+    const viewport = controls.viewport.current;
+    if (!viewport.w || !viewport.h) return;
+    const current = controls.camera.get();
+    controls.flyTo(
+      centerCamera(
+        worldPoint(current, { x: viewport.w / 2, y: viewport.h / 2 }),
+        Math.min(controls.fitted.current.k, current.k) * 0.55,
+        viewport,
+      ),
+    );
+    return controls.stop;
+  });
   const magnify = useCameraGestures(surface, controls);
   const { region, simplified } = useSceneProjection(
     surface,
@@ -114,12 +150,17 @@ export function GraphCanvas({
   });
   useEffect(() => {
     const sync = () => syncSelection();
-    const observer = new ResizeObserver(() => {
+    const observer = new MutationObserver(() => {
       if (!surface.current?.dataset.ready) return;
       observer.disconnect();
       sync();
     });
-    if (surface.current) observer.observe(surface.current);
+    if (surface.current?.dataset.ready) sync();
+    else if (surface.current)
+      observer.observe(surface.current, {
+        attributes: true,
+        attributeFilter: ["data-ready"],
+      });
     window.addEventListener("popstate", sync);
     window.addEventListener("sovngarde:node", sync);
     return () => {
@@ -226,6 +267,7 @@ export function GraphCanvas({
           if (!(e.target as Element).closest("[data-node-hit]")) select(null);
         }}
         onPointerDownCapture={(e) => {
+          cancel();
           if (!e.isPrimary) hold.cancel();
         }}
         ref={surface}
@@ -342,7 +384,7 @@ export function GraphCanvas({
             select={(n) => {
               if (scene.byId.has(n.id)) select(n.id);
               else if (repository)
-                location.assign(
+                navigate(
                   `/r/${bundle.roadmap.id}/${n.constellationId}?node=${n.id}`,
                 );
             }}

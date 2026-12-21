@@ -2,8 +2,9 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { Command } from "cmdk";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useSkyNavigation } from "@/components/navigation/sky-navigation";
 import { GlassButton } from "@/components/ui/glass-button";
 import { en } from "@/copy/en";
 import { effectiveState, makeGraphContext } from "@/lib/graph/progress";
@@ -14,7 +15,7 @@ import { DexieRepository } from "@/lib/storage/dexie-repository";
 const copy = en.navigation;
 
 export function CommandPalette({ switchTheme }: { switchTheme: () => void }) {
-  const router = useRouter();
+  const { navigate } = useSkyNavigation();
   const pathname = usePathname();
   const restoreFocus = useRef(true);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -94,7 +95,7 @@ export function CommandPalette({ switchTheme }: { switchTheme: () => void }) {
       requestAnimationFrame(() =>
         window.dispatchEvent(new Event("sovngarde:node")),
       );
-    } else router.push(href);
+    } else navigate(href);
   }
   const actionOnly = search.startsWith(">");
   const tagOnly = search.startsWith("#");

@@ -6,7 +6,7 @@
 - [x] M3 Graph renderer — graph canvas, camera, node and edge states, labels, semantic zoom, and minimap.
 - [x] M4 Explore interactions — selection, tooltips, hold-to-advance, unlock cascade, plaque, undo, and keyboard navigation.
 - [x] M5 Node panel — drawer/sheet, parts, references, notes, and deep links.
-- [ ] M6 Navigation — Observatory, Galaxy, camera choreography, rail, breadcrumb, and command palette.
+- [x] M6 Navigation — Observatory, Galaxy, camera choreography, rail, breadcrumb, and command palette.
 - [ ] M7 Editor — tools, graph editing, inspector, undo/redo, auto-layout, and settings dialogs.
 - [ ] M8 Import/Export/Share — bundles, outline import, share viewer, poster export, and templates including ML.
 - [ ] M9 Polish — optional sound, high contrast, responsive, accessibility and performance passes, and copy.
@@ -99,7 +99,14 @@ Frozen install, typecheck, lint, 16 Vitest tests, content validation, link check
 - The Observatory now shows a built-in template strip and opens a static template gallery and preview route. Templates are copied into the local library with fresh IDs and origin metadata; the create dialog can select any registered template.
 - Each saved roadmap has a keyboard-accessible management dialog with rename, duplicate and confirmed delete. Rename and delete use the revision captured when opening the dialog to reject intervening structural edits. Delete uses the existing transactional snapshot and tombstone path.
 - Decision: duplication copies structure only, including the template origin, with fresh IDs for roadmap, constellations, skills, edges, parts and resources. Personal progress and notes are not copied. The preview is a read-only miniature of the actual graph, not a full interactive constellation screen.
-- No new project dependencies. The gallery currently contains Blank only; the ML and Getting Started content, export/share actions and full route-driven camera choreography remain outstanding. M6 remains unchecked; M7 has not been started.
+- No new project dependencies. The gallery currently contains Blank only; the ML and Getting Started content, export/share actions and full route-driven camera choreography remain outstanding. At that increment, M6 remained unchecked and M7 had not been started.
 - Verification: frozen install, typecheck, lint, 25 Vitest tests, template validation, link check (Blank has no references), production build, and all 15 Chromium browser tests passed. Reviewed the Observatory and template preview at 360, 768, 1280 and 1920 px with no horizontal overflow. The existing Fit test now compares numeric transform components within 1e-6 rather than requiring identical floating-point strings.
 - Browser limitation: the official Playwright browser download returned HTTP 403 in this environment. Chromium tests used a temporary Chromium 158 executable outside the repository; WebKit was not available for local verification. CI still runs the full Chromium and WebKit matrix.
 - Browser compatibility fix: replaced both uses of `Map.groupBy` in the Galaxy layout with a local typed grouping helper. A regression test reproduces the older-browser failure and verifies populated and empty constellations with the API unavailable. Typecheck, lint, all 26 tests and production build passed; browser E2E was not rerun for this fix.
+
+## M6 Navigation completion
+
+- A persistent navigation coordinator now handles roadmap card entry, Galaxy and rail navigation, breadcrumbs, keyboard shortcuts, the command palette and cross-constellation prerequisite links. Graph cameras zoom out on departure and zoom in or out from the relevant cluster on arrival; the starfield follows the existing camera parallax. Pending departures can be interrupted without an old navigation firing later. Reduced-motion navigation is immediate.
+- Decision: staged camera moves between route-mounted SVG scenes rather than exact shared-element matching across two distinct SVG coordinate systems. Exact miniature-to-full-graph morph and additional transition polish remain M9 work. Full interactive template previews and export/share card actions remain with M8.
+- Fixed a deep-link readiness race by observing the actual graph-ready attribute instead of depending on ResizeObserver callback order.
+- Verification: typecheck, lint, 26 Vitest tests, build, and all 15 Chromium browser tests passed (including the non-reduced-motion Galaxy/palette/rail flow). WebKit unavailable in this environment.

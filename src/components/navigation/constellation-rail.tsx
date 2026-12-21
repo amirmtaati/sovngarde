@@ -1,8 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import {
+  SkyLink,
+  useSkyNavigation,
+} from "@/components/navigation/sky-navigation";
 import { en } from "@/copy/en";
 import type { GalaxyCluster } from "@/lib/graph/galaxy";
 
@@ -16,7 +18,7 @@ export function ConstellationRail({
   current?: string;
 }) {
   const [collapsed, setCollapsed] = useState(false);
-  const router = useRouter();
+  const { navigate: fly } = useSkyNavigation();
   useEffect(() => {
     function navigate(event: KeyboardEvent) {
       if (
@@ -52,12 +54,12 @@ export function ConstellationRail({
       }
       if (destination) {
         event.preventDefault();
-        router.push(destination);
+        fly(destination);
       }
     }
     window.addEventListener("keydown", navigate);
     return () => window.removeEventListener("keydown", navigate);
-  }, [base, clusters, current, router]);
+  }, [base, clusters, current, fly]);
   if (!clusters.length) return null;
   return (
     <aside
@@ -76,7 +78,7 @@ export function ConstellationRail({
       </button>
       <nav aria-label={en.graph.constellations}>
         {clusters.map(({ group, level }) => (
-          <Link
+          <SkyLink
             key={group.id}
             href={`${base}/${group.id}`}
             aria-current={current === group.id ? "page" : undefined}
@@ -94,7 +96,7 @@ export function ConstellationRail({
               />
             </svg>
             <span>{group.title}</span>
-          </Link>
+          </SkyLink>
         ))}
       </nav>
     </aside>

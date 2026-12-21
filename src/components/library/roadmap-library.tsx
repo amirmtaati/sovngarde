@@ -1,9 +1,9 @@
 "use client";
 
 import { liveQuery } from "dexie";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RoadmapArt } from "@/components/navigation/sky-map";
+import { SkyLink } from "@/components/navigation/sky-navigation";
 import { en } from "@/copy/en";
 import { galaxyLayout } from "@/lib/graph/galaxy";
 import { roadmapProgress } from "@/lib/graph/progress";
@@ -68,9 +68,9 @@ export function RoadmapLibrary() {
           <RoadmapArt clusters={[]} />
           <p role="status">{copy.empty}</p>
           <CreateRoadmap repository={state.repository} />
-          <Link className="graph-link" href="/templates">
+          <SkyLink className="graph-link" href="/templates">
             {en.navigation.browseTemplates}
-          </Link>
+          </SkyLink>
         </div>
       )}
     </section>
@@ -85,8 +85,9 @@ function RoadmapCard({ bundle }: { bundle: RoadmapBundle }) {
     new Map(progress.map((item) => [item.nodeId, item])),
   );
   return (
-    <Link
+    <SkyLink
       className="glass-panel roadmap-card"
+      dolly
       href={`/r/${roadmap.id}`}
       aria-label={roadmap.title}
       data-theme={roadmap.theme}
@@ -99,6 +100,6 @@ function RoadmapCard({ bundle }: { bundle: RoadmapBundle }) {
         <span className="roadmap-level">{level}%</span>
         <progress aria-label={roadmap.title} value={level} max={100} />
       </div>
-    </Link>
+    </SkyLink>
   );
 }
