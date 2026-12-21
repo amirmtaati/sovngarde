@@ -12,6 +12,7 @@ import { UpdateRequiredError } from "@/lib/schema/migrations";
 import { SovngardeDatabase } from "@/lib/storage/database";
 import { DexieRepository } from "@/lib/storage/dexie-repository";
 import { CreateRoadmap } from "./create-roadmap";
+import { RoadmapActions } from "./roadmap-actions";
 
 type LibraryState =
   | { kind: "loading" | "unavailable" | "update" }
@@ -52,8 +53,12 @@ export function RoadmapLibrary() {
           </header>
           <ul className="roadmap-cards">
             {state.roadmaps.map((bundle) => (
-              <li key={bundle.roadmap.id}>
+              <li key={bundle.roadmap.id} className="roadmap-card-item">
                 <RoadmapCard bundle={bundle} />
+                <RoadmapActions
+                  roadmap={bundle.roadmap}
+                  repository={state.repository}
+                />
               </li>
             ))}
           </ul>
@@ -63,6 +68,9 @@ export function RoadmapLibrary() {
           <RoadmapArt clusters={[]} />
           <p role="status">{copy.empty}</p>
           <CreateRoadmap repository={state.repository} />
+          <Link className="graph-link" href="/templates">
+            {en.navigation.browseTemplates}
+          </Link>
         </div>
       )}
     </section>

@@ -34,6 +34,28 @@ export const en = {
     createError:
       "Enter a title and try again. Your roadmap could not be saved.",
     fromBlank: "Start from the Blank template",
+    templates: "Templates",
+    browseTemplates: "Browse templates",
+    startTemplate: "Start from a template",
+    allTemplates: "See all templates",
+    templatePreview: "Template preview",
+    templateEmpty: "An empty sky for your own learning path.",
+    addTemplate: "Add to my library",
+    templateMissing: "This template isn't available.",
+    templateError: "This template could not be added. Try again.",
+    roadmapActions: (title: string) => `Manage ${title}`,
+    manageHint: "Choose what to do with this roadmap.",
+    rename: "Rename",
+    duplicate: "Duplicate",
+    delete: "Delete",
+    save: "Save",
+    copyTitle: (title: string) => `${title.slice(0, 73)} (copy)`,
+    duplicateHint:
+      "Create a fresh copy of the skills and prerequisites without personal progress or notes.",
+    deleteHint: (title: string) =>
+      `Delete “${title}” and its progress from your library?`,
+    manageError:
+      "The roadmap could not be changed. Close this dialog and try again.",
     cardMeta: (groups: number, nodes: number) =>
       `${groups} constellations · ${nodes} skills`,
     clusterLabel: (title: string, level: number) => `${title}, level ${level}`,

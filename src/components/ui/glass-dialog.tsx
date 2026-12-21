@@ -8,6 +8,8 @@ type GlassDialogProps = {
   title: string;
   description: string;
   children: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export function GlassDialog({
@@ -15,9 +17,11 @@ export function GlassDialog({
   title,
   description,
   children,
+  open,
+  onOpenChange,
 }: GlassDialogProps) {
   return (
-    <Dialog.Root>
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Overlay className="glass-dialog-overlay" />
       <Dialog.Content className="glass-panel glass-dialog">

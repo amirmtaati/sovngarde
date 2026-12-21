@@ -23,6 +23,7 @@ import {
   schemaVersion,
   skillNodeSchema,
 } from "../schema/records";
+import { cloneStructure } from "../templates/templates";
 import { SovngardeDatabase } from "./database";
 import { type Repository, StructureConflictError } from "./repository";
 
@@ -207,10 +208,51 @@ export class DexieRepository implements Repository {
     });
   }
 
-  async deleteRoadmap(id: string) {
+  async renameRoadmap(id: string, title: string, expectedRevision: string) {
+    const current = await this.loadRoadmap(id);
+    if (!current || current.roadmap.updatedAt !== expectedRevision)
+      throw new StructureConflictError();
+    const { roadmap, constellations, nodes, edges } = current;
+    await this.saveStructure(
+      {
+        roadmap: {
+          ...roadmap,
+          title,
+          updatedAt: new Date(
+            Math.max(Date.now(), Date.parse(expectedRevision) + 1),
+          ).toISOString(),
+        },
+        constellations,
+        nodes,
+        edges,
+      },
+      expectedRevision,
+    );
+  }
+
+  async duplicateRoadmap(id: string, title: string) {
+    const current = await this.loadRoadmap(id);
+    if (!current) throw new StructureConflictError();
+    const { roadmap, constellations, nodes, edges } = current;
+    const copy = cloneStructure({
+      roadmap: { ...roadmap, title },
+      constellations,
+      nodes,
+      edges,
+    });
+    await this.saveStructure(copy);
+    return copy.roadmap.id;
+  }
+
+  async deleteRoadmap(id: string, expectedRevision?: string) {
     const key = idSchema.parse(id);
     await this.db.transaction("rw", this.db.tables, async () => {
       const current = await this.readBundle(key);
+      if (
+        expectedRevision !== undefined &&
+        current?.roadmap.updatedAt !== expectedRevision
+      )
+        throw new StructureConflictError();
       if (!current) return;
       await this.snapshot(current);
       await this.prune(current, {

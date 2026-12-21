@@ -10,7 +10,7 @@ The home page reads the local IndexedDB library. The data core validates roadmap
 
 Open [System Properties](http://localhost:3000/dev/graph?node=sig000000003) to try the skill panel. Check a part to start learning, expand its resource list, or preview a Markdown note. Finishing all parts offers a mastery shortcut. Choosing **Not started** resets ranks and checkmarks while keeping your notes. On phones, drag or tap the top handle to resize the sheet. Press Escape to return to the selected star.
 
-The Observatory shows your saved roadmaps and their progress. Select a roadmap to open its Galaxy, where you can pan, zoom, and enter a constellation. Press **Ctrl+K** or **⌘K** to find a roadmap, constellation, or skill. Type **#** before a tag or **>** before an action. Use **[** and **]** to switch constellations, **G** to return to the Galaxy, and **O** for the Observatory.
+The Observatory shows your saved roadmaps and their progress. Use each card’s management button to rename, duplicate its structure (without personal progress or notes), or confirm deletion. Browse [templates](http://localhost:3000/templates), preview a template, and add a fresh copy to your library. The built-in catalog currently contains Blank. Select a roadmap to open its Galaxy, where you can pan, zoom, and enter a constellation. Press **Ctrl+K** or **⌘K** to find a roadmap, constellation, or skill. Type **#** before a tag or **>** before an action. Use **[** and **]** to switch constellations, **G** to return to the Galaxy, and **O** for the Observatory.
 
 ## Run locally
 
