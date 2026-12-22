@@ -207,3 +207,203 @@
 .editor-group-link:hover {
   text-decoration: underline;
 }
+.editor-tool-divider {
+  inline-size: 1px;
+  block-size: 30px;
+  background: var(--border-glass);
+}
+.editor-canvas-wrap {
+  position: relative;
+}
+.editor-name-form {
+  position: absolute;
+  inset-block-end: 1rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: min(320px, 96%);
+  padding: 1rem;
+  background: var(--surface-glass-strong);
+  z-index: 2;
+}
+.editor-name-form input {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+.editor-edge-hit {
+  stroke: transparent;
+  stroke-width: 22px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: stroke;
+}
+.editor-edge-link {
+  cursor: pointer;
+}
+.editor-edge-link:is(:hover, :focus-visible, [data-selected="true"])
+  .editor-edge {
+  opacity: 1;
+  stroke-width: 4;
+  stroke: var(--accent);
+}
+.editor-star[data-target="valid"] .editor-selection {
+  stroke: var(--success);
+}
+.editor-star[data-target="invalid"] .editor-selection {
+  stroke: var(--danger);
+}
+.editor-selection-box,
+.editor-marquee {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 4 5;
+  pointer-events: none;
+}
+.editor-selection-box {
+  fill: none;
+}
+.editor-connect-handle {
+  opacity: 0;
+  cursor: crosshair;
+  pointer-events: none;
+}
+.editor-node:is(:hover, :focus-within) .editor-connect-handle,
+.editor-node:has(.editor-star[data-selected="true"]) .editor-connect-handle {
+  opacity: 1;
+  pointer-events: auto;
+}
+.editor-handle-circle {
+  fill: var(--sky-1);
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.editor-handle-mark {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.editor-ghost-edge {
+  stroke: var(--accent);
+  stroke-dasharray: 5 5;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.editor-ghost-edge[data-invalid="true"] {
+  stroke: var(--danger);
+}
+.editor-connection-tooltip {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline: 0.5rem;
+  padding: 0.5rem;
+  background: var(--surface-glass-strong);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+.editor-outline {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.35;
+  pointer-events: none;
+}
+.editor-outline[data-editing="true"] {
+  stroke: var(--accent);
+  opacity: 1;
+}
+.editor-reference-row {
+  display: grid;
+  gap: 0.45rem;
+  padding-block-end: 0.6rem;
+  border-block-end: 1px solid var(--border-glass);
+}
+.editor-reference-type {
+  color: var(--text-2);
+  font-size: 0.75rem;
+}
+.editor-reorder {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+.editor-reorder .glass-button {
+  min-inline-size: 44px;
+  padding-inline: 0.5rem;
+}
+.editor-drag-handle {
+  cursor: grab;
+}
+.editor-drag-handle:active {
+  cursor: grabbing;
+}
+.roadmap-form .editor-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+}
+.editor-inspector .roadmap-form .editor-checkbox input {
+  inline-size: 20px;
+  block-size: 20px;
+  min-block-size: auto;
+  accent-color: var(--accent);
+}
+
+.editor-map-title {
+  color: var(--accent);
+  font-family: var(--font-display);
+}
+.editor-galaxy-cluster {
+  cursor: grab;
+}
+.editor-galaxy-cluster:active {
+  cursor: grabbing;
+}
+.editor-cluster-target {
+  fill: var(--surface-glass);
+  stroke: var(--border-glass);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.editor-galaxy-cluster:is(:hover, :focus-visible) .editor-cluster-target {
+  stroke: var(--accent);
+}
+.editor-galaxy-cluster text,
+.editor-galaxy-cluster .map-art {
+  pointer-events: none;
+}
+.glass-dialog textarea {
+  inline-size: 100%;
+  min-block-size: 64px;
+  padding: 0.65rem;
+  background: var(--sky-1);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+}
+.editor-markdown {
+  display: grid;
+  gap: 0.5rem;
+}
+.editor-markdown .skill-prose {
+  padding: 0.75rem;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+.glass-dialog[data-theme] {
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --focus-ring: 0 0 0 2px var(--sky-1), 0 0 0 4px var(--accent);
+}
+.editor-alignment-guide {
+  stroke: var(--accent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 4 5;
+  pointer-events: none;
+}

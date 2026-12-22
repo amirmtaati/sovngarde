@@ -10,6 +10,14 @@ const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 const clusterSpacing = 290;
 const padding = 155;
 
+export function defaultGalaxyPoint(index: number) {
+  const radius = clusterSpacing * Math.sqrt(index);
+  return {
+    x: radius * Math.cos(index * goldenAngle),
+    y: radius * Math.sin(index * goldenAngle),
+  };
+}
+
 // Group locally instead of relying on the newer Map.groupBy browser API.
 function groupBy<T, K>(items: readonly T[], keyFor: (item: T) => K) {
   const groups = new Map<K, T[]>();
@@ -34,11 +42,7 @@ export function galaxyLayout(bundle: RoadmapBundle) {
   const clusters = roadmap.constellationOrder.flatMap((id, index) => {
     const group = groups.get(id);
     if (!group) return [];
-    const radius = clusterSpacing * Math.sqrt(index);
-    const point = roadmap.galaxyLayout[id] ?? {
-      x: radius * Math.cos(index * goldenAngle),
-      y: radius * Math.sin(index * goldenAngle),
-    };
+    const point = roadmap.galaxyLayout[id] ?? defaultGalaxyPoint(index);
     const local = skills.get(id) ?? [];
     const stars = local.map((node) => ({
       ...node,
@@ -87,6 +91,7 @@ export function galaxyLayout(bundle: RoadmapBundle) {
   };
   return {
     bounds,
+    origin: { x: min.x - padding, y: min.y - padding },
     clusters: clusters.map((cluster) => ({
       ...cluster,
       x: cluster.x - min.x + padding,

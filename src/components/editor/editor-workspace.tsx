@@ -1,14 +1,18 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { GlassButton } from "@/components/ui/glass-button";
 import { en } from "@/copy/en";
-import { addSkill, autoLayout, connectSkills } from "@/lib/graph/editor";
+import { autoLayout, constrainPoint } from "@/lib/graph/editor";
 import type { RoadmapBundle } from "@/lib/schema/bundles";
 import type { Point } from "@/lib/schema/records";
-import { EditorCanvas, type Tool } from "./editor-canvas";
+import { ConstellationSettings } from "./constellation-settings";
+import { EdgeInspector } from "./edge-inspector";
+import { EditorCanvas } from "./editor-canvas";
 import { EditorGalaxy } from "./editor-galaxy";
+import { EditorToolbar } from "./editor-toolbar";
 import { SkillInspector } from "./skill-inspector";
+import { useEditorSelection } from "./use-editor-selection";
 import { useEditorDocument, useEditorSession } from "./use-editor-session";
 
 const copy = en.editor;
@@ -17,7 +21,6 @@ type Props = {
   constellationId?: string;
   onExplore: () => void;
 };
-
 export function EditorWorkspace(props: Props) {
   const state = useEditorSession(props.bundle);
   if (!state.session) return <p role="status">{en.graph.loading}</p>;
@@ -44,89 +47,31 @@ function Workspace({
 }) {
   const editor = useEditorDocument(session, error, setError);
   const { structure, saving, failed, edit } = editor;
-  const [tool, setTool] = useState<Tool>("select");
-  const [selected, setSelected] = useState<string>();
-  const [source, setSource] = useState<string>();
   const group = structure.constellations.find(
     (group) => group.id === constellationId,
   );
   const nodes = structure.nodes.filter(
     (node) => node.constellationId === group?.id,
   );
-  const node = nodes.find((node) => node.id === selected);
+  const selection = useEditorSelection(editor, group, nodes, onExplore);
+  const { tool, selected, source, edge } = selection;
+  const node =
+    selected.length === 1
+      ? nodes.find((node) => node.id === selected[0])
+      : undefined;
+  const [outline, setOutline] = useState<Point[]>();
   const base = `/r/${structure.roadmap.id}`;
   const blocked = saving || failed;
 
-  function chooseTool(next: Tool) {
-    setTool(next);
-    setSource(undefined);
-  }
-  function add(point?: Point) {
-    if (!group || blocked) return;
-    let id = "";
+  function finishOutline() {
+    if (!group || !outline) return;
     void edit((draft) => {
-      id = addSkill(draft, group.id, copy.newSkill, point);
+      const target = draft.constellations.find((item) => item.id === group.id);
+      if (target) target.outline = outline.map((p) => [p.x, p.y]);
+    }).then((ok) => {
+      if (ok) setOutline(undefined);
     });
-    if (id) {
-      setSelected(id);
-      chooseTool("select");
-    }
   }
-  function choose(id: string) {
-    if (blocked) return;
-    if (tool !== "connect") {
-      setSelected(id);
-      return;
-    }
-    if (!source) {
-      setSource(id);
-      setSelected(id);
-    } else
-      void edit((draft) => connectSkills(draft, source, id)).then((ok) => {
-        if (ok) {
-          setSource(undefined);
-          setSelected(id);
-        }
-      });
-  }
-
-  useEffect(() => {
-    function keyboard(event: KeyboardEvent) {
-      if (
-        event.repeat ||
-        (event.target instanceof HTMLElement &&
-          (event.target.matches("input,textarea,select") ||
-            event.target.isContentEditable))
-      )
-        return;
-      const key = event.key.toLowerCase();
-      if (event.ctrlKey || event.metaKey) {
-        if (key === "z" && !blocked) {
-          event.preventDefault();
-          void (event.shiftKey ? editor.redo() : editor.undo());
-        }
-        if (key === "s") {
-          event.preventDefault();
-          if (!saving) void editor.retry();
-        }
-        return;
-      }
-      if (event.altKey || blocked) return;
-      if (key === "e") {
-        event.preventDefault();
-        onExplore();
-      } else if (key === "escape") {
-        setSelected(undefined);
-        setSource(undefined);
-      } else if (key === "v") chooseTool("select");
-      else if (key === "n") chooseTool("add");
-      else if (key === "c") chooseTool("connect");
-      else if (key === "h") chooseTool("pan");
-    }
-    window.addEventListener("keydown", keyboard);
-    return () => window.removeEventListener("keydown", keyboard);
-  });
-
   return (
     <main className="editor-page">
       <header className="editor-header">
@@ -159,57 +104,43 @@ function Workspace({
           <span role="status">
             {saving ? copy.saving : failed ? copy.saveError : copy.saved}
           </span>
+          {group && (
+            <ConstellationSettings
+              group={group}
+              edit={edit}
+              busy={blocked}
+              onDraw={() => {
+                selection.chooseTool("select");
+                setOutline([]);
+              }}
+            />
+          )}
           <GlassButton disabled={blocked} onClick={onExplore}>
             {copy.explore}
           </GlassButton>
         </div>
       </header>
-      <section className="glass-panel editor-toolbar" aria-label={copy.tools}>
-        {group &&
-          (["select", "add", "connect", "pan"] as const).map((item) => (
-            <GlassButton
-              key={item}
-              variant={tool === item ? "primary" : "quiet"}
-              aria-pressed={tool === item}
-              disabled={blocked}
-              onClick={() => chooseTool(item)}
-            >
-              {copy[item]}
-            </GlassButton>
-          ))}
-        {group && (
-          <>
-            <GlassButton disabled={blocked} onClick={() => add()}>
-              {copy.addCenter}
-            </GlassButton>
-            <GlassButton
-              disabled={blocked}
-              onClick={() => void edit((draft) => autoLayout(draft, group.id))}
-            >
-              {copy.layout}
-            </GlassButton>
-          </>
-        )}
-        <GlassButton
-          variant="quiet"
-          disabled={blocked || !editor.undoCount}
-          onClick={() => void editor.undo()}
-        >
-          {copy.undo}
-        </GlassButton>
-        <GlassButton
-          variant="quiet"
-          disabled={blocked || !editor.redoCount}
-          onClick={() => void editor.redo()}
-        >
-          {copy.redo}
-        </GlassButton>
-        {failed && (
-          <GlassButton disabled={saving} onClick={() => void editor.retry()}>
-            {copy.retry}
-          </GlassButton>
-        )}
-      </section>
+      <EditorToolbar
+        editor={editor}
+        hasGroup={Boolean(group)}
+        tool={tool}
+        chooseTool={(next) => {
+          setOutline(undefined);
+          selection.chooseTool(next);
+        }}
+        snap={selection.snap}
+        grid={selection.grid}
+        toggleSnap={selection.toggleSnap}
+        toggleGrid={selection.toggleGrid}
+        selectedCount={selected.length}
+        add={selection.addCenter}
+        layout={() => {
+          if (group) void edit((draft) => autoLayout(draft, group.id));
+        }}
+        selectAll={selection.selectAll}
+        duplicate={selection.duplicate}
+        remove={selection.remove}
+      />
       {error && (
         <p className="editor-error" role="alert">
           {error}
@@ -219,24 +150,73 @@ function Workspace({
         <div className="editor-layout">
           <section className="glass-panel editor-canvas-panel">
             <p className="editor-hint">
-              {tool === "add"
-                ? copy.addHint
-                : tool === "connect"
-                  ? source
-                    ? copy.chooseTarget
-                    : copy.connectHint
-                  : copy.select}
+              {outline
+                ? copy.outlineHint
+                : tool === "add"
+                  ? copy.addHint
+                  : tool === "connect"
+                    ? source
+                      ? copy.chooseTarget
+                      : copy.connectHint
+                    : tool === "select"
+                      ? copy.selectHint
+                      : copy.pan}
             </p>
+            {outline && (
+              <div className="editor-actions">
+                <GlassButton
+                  disabled={blocked || outline.length < 2}
+                  onClick={finishOutline}
+                >
+                  {copy.finishOutline}
+                </GlassButton>
+                <GlassButton
+                  variant="quiet"
+                  onClick={() => setOutline(undefined)}
+                >
+                  {copy.cancel}
+                </GlassButton>
+              </div>
+            )}
             <EditorCanvas
               group={group}
               nodes={nodes}
               edges={structure.edges}
               tool={tool}
-              selected={node?.id}
+              selected={selected}
               source={source}
+              selectedEdge={edge?.id}
+              snap={selection.snap}
+              grid={selection.grid}
               disabled={blocked}
-              onChoose={choose}
-              onAdd={add}
+              actions={{
+                onChoose: selection.choose,
+                onSelect: selection.select,
+                onAdd: selection.place,
+                onConnect: selection.connect,
+                onStartConnect: selection.beginConnection,
+                onOutlinePoint: outline
+                  ? (point) =>
+                      setOutline((previous) =>
+                        previous && previous.length < 500
+                          ? [
+                              ...previous,
+                              constrainPoint(
+                                point,
+                                group.bounds,
+                                selection.snap,
+                              ),
+                            ]
+                          : previous,
+                      )
+                  : undefined,
+              }}
+              onSelectEdge={selection.selectEdge}
+              onRename={selection.rename}
+              nameAction={selection.nameAction}
+              onSaveName={selection.commitName}
+              onCancelName={selection.dismissName}
+              outlinePoints={outline}
               edit={edit}
             />
             <section className="editor-skill-list" aria-label={copy.skills}>
@@ -245,8 +225,10 @@ function Workspace({
                   key={skill.id}
                   variant="quiet"
                   disabled={blocked}
-                  aria-pressed={selected === skill.id}
-                  onClick={() => choose(skill.id)}
+                  aria-pressed={selected.includes(skill.id)}
+                  onClick={(event) =>
+                    selection.choose(skill.id, event.shiftKey)
+                  }
                 >
                   {skill.title}
                 </GlassButton>
@@ -254,14 +236,37 @@ function Workspace({
             </section>
           </section>
           <aside className="glass-panel editor-inspector">
-            {node ? (
+            {edge ? (
+              <EdgeInspector
+                edge={edge}
+                nodes={structure.nodes}
+                edit={edit}
+                busy={blocked}
+              />
+            ) : node ? (
               <SkillInspector
                 key={JSON.stringify({ ...node, x: 0, y: 0 })}
                 node={node}
                 structure={structure}
                 edit={edit}
                 busy={blocked}
+                onSelectEdge={selection.selectEdge}
               />
+            ) : selected.length > 1 ? (
+              <>
+                <h2>{copy.selectedCount(selected.length)}</h2>
+                <p>{copy.selectHint}</p>
+                <GlassButton disabled={blocked} onClick={selection.duplicate}>
+                  {copy.duplicate}
+                </GlassButton>
+                <GlassButton
+                  disabled={blocked}
+                  variant="quiet"
+                  onClick={selection.remove}
+                >
+                  {copy.deleteSelection}
+                </GlassButton>
+              </>
             ) : (
               <p>{copy.pickSkill}</p>
             )}

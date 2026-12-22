@@ -7,6 +7,7 @@ import { SkyNavigation } from "@/components/navigation/sky-navigation";
 import { en } from "@/copy/en";
 import { SkyAtmosphere } from "./sky-atmosphere";
 import { SkyCameraOffset } from "./sky-camera-offset";
+import { SkyTheme } from "./sky-theme";
 
 type Theme = keyof typeof en.themes;
 
@@ -21,41 +22,43 @@ export function SkyShell({ children }: { children: ReactNode }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SkyCameraOffset.Provider value={cameraOffset}>
-        <SkyNavigation>
-          <div className="sky-shell min-h-dvh" data-theme={theme}>
-            <SkyAtmosphere />
-            <header className="sky-header">
-              <label htmlFor={themeLabelId}>{en.themeLabel}</label>
-              <select
-                id={themeLabelId}
-                value={theme}
-                onChange={(event) => {
-                  const value = event.currentTarget.value;
-                  if (isTheme(value)) setTheme(value);
-                }}
-              >
-                {Object.entries(en.themes).map(([id, title]) => (
-                  <option key={id} value={id}>
-                    {title}
-                  </option>
-                ))}
-              </select>
-              <CommandPalette
-                switchTheme={() => {
-                  const themes = Object.keys(en.themes).filter(isTheme);
-                  setTheme(
-                    (current) =>
-                      themes[(themes.indexOf(current) + 1) % themes.length] ??
-                      "frost",
-                  );
-                }}
-              />
-            </header>
-            {children}
-          </div>
-        </SkyNavigation>
-      </SkyCameraOffset.Provider>
+      <SkyTheme.Provider value={{ theme, setTheme }}>
+        <SkyCameraOffset.Provider value={cameraOffset}>
+          <SkyNavigation>
+            <div className="sky-shell min-h-dvh" data-theme={theme}>
+              <SkyAtmosphere />
+              <header className="sky-header">
+                <label htmlFor={themeLabelId}>{en.themeLabel}</label>
+                <select
+                  id={themeLabelId}
+                  value={theme}
+                  onChange={(event) => {
+                    const value = event.currentTarget.value;
+                    if (isTheme(value)) setTheme(value);
+                  }}
+                >
+                  {Object.entries(en.themes).map(([id, title]) => (
+                    <option key={id} value={id}>
+                      {title}
+                    </option>
+                  ))}
+                </select>
+                <CommandPalette
+                  switchTheme={() => {
+                    const themes = Object.keys(en.themes).filter(isTheme);
+                    setTheme(
+                      (current) =>
+                        themes[(themes.indexOf(current) + 1) % themes.length] ??
+                        "frost",
+                    );
+                  }}
+                />
+              </header>
+              {children}
+            </div>
+          </SkyNavigation>
+        </SkyCameraOffset.Provider>
+      </SkyTheme.Provider>
     </MotionConfig>
   );
 }

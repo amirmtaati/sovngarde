@@ -1,9 +1,11 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { SkyTheme } from "@/components/sky/sky-theme";
 import { GlassButton } from "@/components/ui/glass-button";
 import { en } from "@/copy/en";
 import type { RoadmapBundle } from "@/lib/schema/bundles";
+import { themeSchema } from "@/lib/schema/records";
 
 const EditorWorkspace = dynamic(
   () => import("./editor-workspace").then((module) => module.EditorWorkspace),
@@ -20,6 +22,15 @@ export function RoadmapMode({
   children: (editAction: React.ReactNode) => React.ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
+  const { setTheme } = useContext(SkyTheme);
+  const override = themeSchema.safeParse(
+    bundle.constellations.find((group) => group.id === constellationId)?.accent,
+  );
+  const theme = override.success ? override.data : bundle.roadmap.theme;
+  useEffect(() => {
+    setTheme(theme);
+  }, [setTheme, theme]);
+
   const key = `sovngarde:mode:${bundle.roadmap.id}`;
   function changeMode(value: boolean) {
     setEditing(value);

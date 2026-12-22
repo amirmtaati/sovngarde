@@ -1,10 +1,18 @@
 "use client";
 import { nanoid } from "nanoid";
+import { useId } from "react";
 import { GlassButton } from "@/components/ui/glass-button";
 import { en } from "@/copy/en";
-import { connectSkills, moveSkill, removeSkills } from "@/lib/graph/editor";
+import {
+  connectSkills,
+  moveOrderedItem,
+  moveSkill,
+  removeSkills,
+} from "@/lib/graph/editor";
 import type { StructureBundle } from "@/lib/schema/bundles";
 import { type SkillNode, skillNodeSchema } from "@/lib/schema/records";
+import { MarkdownField } from "./markdown-field";
+import { ReorderControls } from "./reorder-controls";
 import { ResourceEditor } from "./resource-editor";
 import type { Edit } from "./use-editor-session";
 
@@ -14,8 +22,16 @@ type Props = {
   structure: StructureBundle;
   edit: Edit;
   busy: boolean;
+  onSelectEdge?: (id: string) => void;
 };
-export function SkillInspector({ node, structure, edit, busy }: Props) {
+export function SkillInspector({
+  node,
+  structure,
+  edit,
+  busy,
+  onSelectEdge,
+}: Props) {
+  const partsScope = useId();
   function update(mutation: (node: SkillNode) => void) {
     return edit((draft) => {
       const current = draft.nodes.find((item) => item.id === node.id);
@@ -77,15 +93,7 @@ export function SkillInspector({ node, structure, edit, busy }: Props) {
             maxLength={200}
           />
         </label>
-        <label>
-          {copy.body}
-          <textarea
-            name="body"
-            defaultValue={node.body}
-            maxLength={20000}
-            rows={5}
-          />
-        </label>
+        <MarkdownField initial={node.body} />
         <label>
           {copy.kind}
           <select name="kind" defaultValue={node.kind}>
@@ -180,9 +188,26 @@ export function SkillInspector({ node, structure, edit, busy }: Props) {
       />
       <section className="editor-subsection">
         <h3>{copy.parts}</h3>
-        {node.parts.map((part) => (
+        {node.parts.map((part, index) => (
           <section key={part.id} className="editor-part">
             <h4>{part.title}</h4>
+            <ReorderControls
+              scope={partsScope}
+              id={part.id}
+              title={part.title}
+              index={index}
+              length={node.parts.length}
+              disabled={busy}
+              onMove={(id, to) =>
+                void update((item) =>
+                  moveOrderedItem(
+                    item.parts,
+                    id,
+                    to - item.parts.findIndex((entry) => entry.id === id),
+                  ),
+                )
+              }
+            />
             <form
               className="roadmap-form"
               onSubmit={(event) => {
@@ -272,7 +297,13 @@ export function SkillInspector({ node, structure, edit, busy }: Props) {
           </GlassButton>
         </form>
       </section>
-      <Connections node={node} structure={structure} edit={edit} busy={busy} />
+      <Connections
+        node={node}
+        structure={structure}
+        edit={edit}
+        busy={busy}
+        onSelectEdge={onSelectEdge}
+      />
       <GlassButton
         variant="quiet"
         disabled={busy}
@@ -287,7 +318,7 @@ export function SkillInspector({ node, structure, edit, busy }: Props) {
   );
 }
 
-function Connections({ node, structure, edit, busy }: Props) {
+function Connections({ node, structure, edit, busy, onSelectEdge }: Props) {
   const edges = structure.edges.filter(
     (edge) => edge.from === node.id || edge.to === node.id,
   );
@@ -302,6 +333,15 @@ function Connections({ node, structure, edit, busy }: Props) {
           <span>
             {title(edge.from)} → {title(edge.to)} · {copy[edge.kind]}
           </span>
+          {onSelectEdge && (
+            <GlassButton
+              variant="quiet"
+              disabled={busy}
+              onClick={() => onSelectEdge(edge.id)}
+            >
+              {copy.editConnection}
+            </GlassButton>
+          )}
           <GlassButton
             variant="quiet"
             disabled={busy}
