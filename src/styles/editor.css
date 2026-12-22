@@ -1,0 +1,209 @@
+.editor-page {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 0 clamp(0.75rem, 3vw, 2rem) 2rem;
+  min-inline-size: 0;
+}
+.editor-header,
+.editor-actions,
+.editor-toolbar,
+.editor-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.editor-header {
+  justify-content: space-between;
+}
+.editor-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 3vw, 2.4rem);
+  overflow-wrap: anywhere;
+}
+.editor-breadcrumb {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+.editor-breadcrumb a {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.editor-toolbar {
+  padding: 0.5rem;
+}
+.editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  gap: 0.75rem;
+  align-items: start;
+}
+.editor-canvas-panel,
+.editor-inspector {
+  padding: 1rem;
+  min-inline-size: 0;
+}
+.editor-inspector {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  max-block-size: calc(100dvh - 200px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.editor-inspector h2,
+.editor-inspector h3 {
+  font-family: var(--font-display);
+  color: var(--accent);
+}
+.editor-inspector h2 {
+  font-size: 1.15rem;
+}
+.editor-subsection {
+  display: grid;
+  gap: 0.65rem;
+  border-block-start: 1px solid var(--border-glass);
+  padding-block-start: 0.75rem;
+}
+.editor-part {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+}
+.editor-reference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.editor-reference a,
+.editor-group-link {
+  color: var(--accent);
+}
+.editor-group-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+.editor-inspector .roadmap-form > div {
+  flex-wrap: wrap;
+  justify-content: start;
+}
+.editor-inspector .roadmap-form :is(input, select, textarea) {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+.editor-inspector textarea {
+  background: var(--sky-1);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  min-block-size: 64px;
+  padding: 0.65rem;
+  resize: vertical;
+}
+.editor-inspector :is(input, select, textarea):focus-visible,
+.editor-page a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.editor-inspector .editor-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.editor-error {
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.editor-hint {
+  color: var(--text-2);
+  font-size: 0.85rem;
+}
+.editor-surface {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(300px, 60dvh, 760px);
+  touch-action: none;
+}
+.editor-surface[data-tool="add"] {
+  cursor: crosshair;
+}
+.editor-surface[data-tool="pan"] {
+  cursor: grab;
+}
+.editor-surface[data-tool="pan"]:active {
+  cursor: grabbing;
+}
+.editor-grid {
+  stroke: var(--border-glass);
+  stroke-width: 2;
+}
+.editor-edge {
+  stroke: var(--line-lit);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.8;
+}
+.editor-edge[data-kind="recommends"] {
+  stroke-dasharray: 4 6;
+  opacity: 0.55;
+}
+.editor-star {
+  cursor: pointer;
+}
+.editor-star-core {
+  fill: var(--star-available);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.editor-selection {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 4;
+}
+.editor-star:is(:hover, :focus-visible, [data-selected="true"])
+  .editor-selection {
+  stroke: var(--accent);
+}
+.editor-star text {
+  font-size: 28px;
+  fill: var(--text-1);
+  paint-order: stroke;
+  stroke: var(--sky-1);
+  stroke-width: 5px;
+  pointer-events: none;
+}
+.editor-skill-list {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-block-start: 0.5rem;
+}
+.editor-skill-list button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+@media (max-width: 767px) {
+  .editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor-inspector {
+    max-block-size: none;
+  }
+  .editor-surface {
+    block-size: 350px;
+  }
+  .editor-canvas-panel,
+  .editor-inspector {
+    padding: 0.75rem;
+  }
+}
+.editor-breadcrumb a:hover,
+.editor-reference a:hover,
+.editor-group-link:hover {
+  text-decoration: underline;
+}

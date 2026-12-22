@@ -20,7 +20,13 @@ import { ConstellationRail } from "./constellation-rail";
 import { ClusterArt, ClusterCounts } from "./sky-map";
 import { SkyLink, useSkyExit, useSkyNavigation } from "./sky-navigation";
 
-export function GalaxyScreen({ bundle }: { bundle: RoadmapBundle }) {
+export function GalaxyScreen({
+  bundle,
+  editAction,
+}: {
+  bundle: RoadmapBundle;
+  editAction?: React.ReactNode;
+}) {
   const { navigate, cancel, flight } = useSkyNavigation();
   const surface = useRef<SVGSVGElement>(null);
   const world = useRef<SVGGElement>(null);
@@ -90,6 +96,7 @@ export function GalaxyScreen({ bundle }: { bundle: RoadmapBundle }) {
           <Breadcrumbs roadmap={roadmap} />
           <h1>{roadmap.title}</h1>
         </div>
+        {editAction}
       </header>
       <div className="galaxy-layout">
         <ConstellationRail clusters={clusters} base={base} />

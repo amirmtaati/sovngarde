@@ -12,6 +12,12 @@ Open [System Properties](http://localhost:3000/dev/graph?node=sig000000003) to t
 
 The Observatory shows your saved roadmaps and their progress. Use each card’s management button to rename, duplicate its structure (without personal progress or notes), or confirm deletion. Browse [templates](http://localhost:3000/templates), preview a template, and add a fresh copy to your library. The built-in catalog currently contains Blank. Select a roadmap to open its Galaxy, where you can pan, zoom, and enter a constellation. Press **Ctrl+K** or **⌘K** to find a roadmap, constellation, or skill. Type **#** before a tag or **>** before an action. Use **[** and **]** to switch constellations, **G** to return to the Galaxy, and **O** for the Observatory.
 
+## Author a roadmap
+
+Open a saved roadmap and select **Edit** (or press **E**). Add a constellation in the Galaxy editor, then open it to create stars. **Add star** places a skill where you click; **Add at center** finds an initial position. Select a star to edit its title, overview, rank, weight, parts, and HTTP(S) references. Use **Connect** to choose a prerequisite and its successor. The connection form also supports cross-constellation edges, recommendations, and minimum prerequisite states. Cyclic prerequisites are rejected.
+
+Use **Select / move** to drag stars, or focus a star and press the arrow keys to nudge it. **Auto-layout** arranges skills by dependency depth. Press **Ctrl/⌘+Z** to undo and **Ctrl/⌘+Shift+Z** to redo structural edits during the current editor session. Changes save locally to IndexedDB; **Ctrl/⌘+S** flushes pending changes. **Explore** returns to progress tracking. Deleting a skill or its parts may remove corresponding learning progress; structural undo does not restore that progress.
+
 ## Run locally
 
 Use Node.js 24 and the pnpm version pinned in `package.json`.

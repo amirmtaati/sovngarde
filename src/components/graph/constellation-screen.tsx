@@ -12,8 +12,10 @@ export function ConstellationScreen({
   constellation,
   backHref,
   repository,
+  editAction,
 }: {
   bundle: RoadmapBundle;
+  editAction?: React.ReactNode;
   constellation: Constellation;
   backHref: string;
   repository?: import("@/lib/storage/dexie-repository").DexieRepository;
@@ -32,6 +34,7 @@ export function ConstellationScreen({
           )}
           <h1>{constellation.title}</h1>
         </div>
+        {editAction}
         {!repository && (
           <Link className="graph-link" href={backHref}>
             {en.graph.back}

@@ -3,6 +3,7 @@
 import { liveQuery } from "dexie";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { RoadmapMode } from "@/components/editor/editor-mode";
 import { GalaxyScreen } from "@/components/navigation/galaxy-screen";
 import { en } from "@/copy/en";
 import type { RoadmapBundle } from "@/lib/schema/bundles";
@@ -64,12 +65,17 @@ export function SavedRoadmap({
   if (constellationId !== undefined) {
     const group = groups.get(constellationId);
     return group ? (
-      <ConstellationScreen
-        repository={state.repository}
-        bundle={bundle}
-        constellation={group}
-        backHref={backHref}
-      />
+      <RoadmapMode bundle={bundle} constellationId={group.id}>
+        {(editAction) => (
+          <ConstellationScreen
+            editAction={editAction}
+            repository={state.repository}
+            bundle={bundle}
+            constellation={group}
+            backHref={backHref}
+          />
+        )}
+      </RoadmapMode>
     ) : (
       <GraphNotice
         message={en.graph.missingConstellation}
@@ -78,7 +84,11 @@ export function SavedRoadmap({
     );
   }
 
-  return <GalaxyScreen bundle={bundle} />;
+  return (
+    <RoadmapMode bundle={bundle}>
+      {(editAction) => <GalaxyScreen bundle={bundle} editAction={editAction} />}
+    </RoadmapMode>
+  );
 }
 
 function GraphNotice({
